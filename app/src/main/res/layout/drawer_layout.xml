@@ -6,7 +6,6 @@
     android:layout_height="match_parent"
     android:layout_gravity="start"
     android:background="@drawable/drawer_background"
-    android:clipToOutline="true"
     android:maxWidth="@dimen/drawer_width"
     android:orientation="vertical"
     app:headerLayout="@layout/drawer_header"
