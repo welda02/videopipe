@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings specific to this fork, kept apart from strings.xml to avoid upstream merge conflicts -->
+<resources>
+    <string name="back_button_controls_queue_title">Back button controls the queue</string>
+    <string name="back_button_controls_queue_summary">Pressing back plays the previous video in the queue before leaving the player</string>
+</resources>

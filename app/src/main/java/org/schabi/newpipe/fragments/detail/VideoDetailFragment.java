@@ -205,6 +205,13 @@ public final class VideoDetailFragment
     int lastStableBottomSheetState = BottomSheetBehavior.STATE_EXPANDED;
     @State
     protected boolean autoPlayEnabled = true;
+    /**
+     * Whether a stream opened by the user has not been loaded successfully yet. This is saved
+     * across configuration changes, so that rotating the device while loading neither falls back to
+     * the queue of the previous stream, nor forgets to add the new stream to the back stack.
+     */
+    @State
+    protected boolean pendingNewStream = false;
     private boolean forceFullscreen = false;
 
     @Nullable
@@ -299,6 +306,7 @@ public final class VideoDetailFragment
                                                   @Nullable final PlayQueue queue) {
         final VideoDetailFragment instance = new VideoDetailFragment();
         instance.setInitialData(serviceId, url, name, queue);
+        instance.markNewStreamPending();
         return instance;
     }
 
@@ -429,6 +437,7 @@ public final class VideoDetailFragment
             playQueue = null;
             currentInfo = null;
             stack = new LinkedList<>();
+            pendingPlayQueue = null;
         }
     }
 
@@ -694,6 +703,13 @@ public final class VideoDetailFragment
      */
     private static LinkedList<StackItem> stack = new LinkedList<>();
 
+    /**
+     * The queue belonging to {@link #pendingNewStream}. Static for the same reason as
+     * {@link #stack}: it has to outlive the fragment instance on configuration changes.
+     */
+    @Nullable
+    private static PlayQueue pendingPlayQueue = null;
+
     @Override
     public boolean onKeyDown(final int keyCode) {
         return isPlayerAvailable()
@@ -721,6 +737,7 @@ public final class VideoDetailFragment
         if (isPlayerAvailable()
                 && player.getPlayQueue() != null
                 && player.videoPlayerSelected()
+                && PlayerHelper.isBackButtonControllingQueue(activity)
                 && player.getPlayQueue().previous()) {
             return true; // no code here, as previous() was used in the if
         }
@@ -740,6 +757,7 @@ public final class VideoDetailFragment
     }
 
     private void setupFromHistoryItem(final StackItem item) {
+        clearPendingNewStream();
         setAutoPlay(false);
         hideMainPlayerOnLoadingNewStream();
 
@@ -789,6 +807,7 @@ public final class VideoDetailFragment
         }
 
         setInitialData(newServiceId, newUrl, newTitle, newQueue);
+        markNewStreamPending();
         startLoading(false, true);
     }
 
@@ -839,7 +858,12 @@ public final class VideoDetailFragment
             currentWorker.dispose();
         }
 
-        runWorker(forceLoad, stack.isEmpty());
+        if (pendingNewStream && playQueue == null) {
+            // the fragment was recreated while loading, so its queue was lost
+            playQueue = pendingPlayQueue;
+        }
+
+        runWorker(forceLoad, pendingNewStream || stack.isEmpty());
     }
 
     private void startLoading(final boolean forceLoad, final boolean addToBackStack) {
@@ -854,6 +878,16 @@ public final class VideoDetailFragment
         runWorker(forceLoad, addToBackStack);
     }
 
+    private void markNewStreamPending() {
+        pendingNewStream = true;
+        pendingPlayQueue = playQueue;
+    }
+
+    private void clearPendingNewStream() {
+        pendingNewStream = false;
+        pendingPlayQueue = null;
+    }
+
     private void runWorker(final boolean forceLoad, final boolean addToBackStack) {
         final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
         currentWorker = ExtractorHelper.getStreamInfo(serviceId, url, forceLoad)
@@ -861,6 +895,7 @@ public final class VideoDetailFragment
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(result -> {
                     isLoading.set(false);
+                    clearPendingNewStream();
                     hideMainPlayerOnLoadingNewStream();
                     if (result.getAgeLimit() != NO_AGE_LIMIT && !prefs.getBoolean(
                             getString(R.string.show_age_restricted_content), false)) {
@@ -1784,6 +1819,16 @@ public final class VideoDetailFragment
 
     @Override
     public void onQueueUpdate(final PlayQueue queue) {
+        if (pendingNewStream && lastPanelError == null) {
+            @Nullable final PlayQueueItem playingItem = queue.getItem();
+            if (playingItem == null || playingItem.getServiceId() != serviceId
+                    || !playingItem.getUrl().equals(url)) {
+                // The player is still playing the previous stream, don't let it replace the one
+                // that is being loaded
+                return;
+            }
+        }
+
         playQueue = queue;
         if (DEBUG) {
             Log.d(TAG, "onQueueUpdate() called with: serviceId = ["
@@ -2270,6 +2315,7 @@ public final class VideoDetailFragment
     private void cleanUp() {
         // New beginning
         stack.clear();
+        clearPendingNewStream();
         if (currentWorker != null) {
             currentWorker.dispose();
         }

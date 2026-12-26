@@ -238,6 +238,15 @@ public final class PlayerHelper {
                 .getBoolean(context.getString(R.string.clear_queue_confirmation_key), false);
     }
 
+    /**
+     * @param context used to read the preferences
+     * @return whether the back button should first go back in the queue of the main player
+     */
+    public static boolean isBackButtonControllingQueue(@NonNull final Context context) {
+        return getPreferences(context)
+                .getBoolean(context.getString(R.string.back_button_controls_queue_key), true);
+    }
+
     @MinimizeMode
     public static int getMinimizeOnExitAction(@NonNull final Context context) {
         final String action = getPreferences(context)
