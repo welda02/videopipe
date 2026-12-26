@@ -3,14 +3,17 @@ package org.schabi.newpipe.fragments.list;
 import static org.schabi.newpipe.ktx.ViewUtils.animate;
 import static org.schabi.newpipe.ktx.ViewUtils.animateHideRecyclerViewAllowingScrolling;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.View;
+import android.view.animation.AnimationUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -441,6 +444,12 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
     public void hideLoading() {
         super.hideLoading();
         animate(itemsList, true, 300);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled()) {
+            // let the items that are about to be added appear one after the other
+            itemsList.setLayoutAnimation(AnimationUtils.loadLayoutAnimation(
+                    requireContext(), R.anim.list_appear));
+            itemsList.scheduleLayoutAnimation();
+        }
     }
 
     @Override

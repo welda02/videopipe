@@ -14,6 +14,10 @@ signaler les bugs de VideoPipe et de ne pas lui proposer ce code : NewPipe refus
   fausser le bouton retour.
 - Interface repensée : palette crème et terracotta commune à tous les services, onglets en bas avec
   libellés, coins arrondis, grandes vignettes (grille sur tablette), titres en police à empattements.
+- Barre de navigation flottante (`FloatingNavBar.kt`) : l'indicateur se glisse d'un onglet à l'autre,
+  la barre se cache en défilant, retoucher l'onglet remonte en haut de la liste.
+- Silhouettes animées pendant le chargement (`SkeletonLoadingView.kt`), transitions entre les pages,
+  panneau d'actions à l'appui long, tirer pour rafraîchir, progression dans le mini-lecteur.
 - Nouvelle option « Le bouton retour contrôle la file de lecture » (Vidéo et audio).
 
 ## Branches

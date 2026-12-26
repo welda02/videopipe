@@ -180,8 +180,8 @@ public class SettingsActivity extends AppCompatActivity implements
 
     private void showSettingsFragment(final Fragment fragment) {
         getSupportFragmentManager().beginTransaction()
-                .setCustomAnimations(R.animator.custom_fade_in, R.animator.custom_fade_out,
-                        R.animator.custom_fade_in, R.animator.custom_fade_out)
+                .setCustomAnimations(R.animator.page_open_enter, R.animator.page_open_exit,
+                        R.animator.page_close_enter, R.animator.page_close_exit)
                 .replace(FRAGMENT_HOLDER_ID, fragment)
                 .addToBackStack(null)
                 .commit();

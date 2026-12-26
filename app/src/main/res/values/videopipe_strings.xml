@@ -3,4 +3,5 @@
 <resources>
     <string name="back_button_controls_queue_title">Back button controls the queue</string>
     <string name="back_button_controls_queue_summary">Pressing back plays the previous video in the queue before leaving the player</string>
+    <string name="videopipe_loading">Loading…</string>
 </resources>

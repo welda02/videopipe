@@ -30,4 +30,14 @@
         android:layout_height="match_parent"
         android:layout_below="@id/main_tab_layout" />
 
+    <org.schabi.newpipe.views.FloatingNavBar
+        android:id="@+id/floating_nav_bar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/floating_nav_height"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="@dimen/floating_nav_margin"
+        android:visibility="gone" />
+
 </RelativeLayout>

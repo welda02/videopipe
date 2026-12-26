@@ -39,8 +39,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
+import android.view.animation.OvershootInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.RelativeLayout;
 import android.widget.Toast;
 
@@ -1899,6 +1901,9 @@ public final class VideoDetailFragment
             return;
         }
 
+        binding.overlayProgressBar.setMax(Math.max(duration, 1));
+        binding.overlayProgressBar.setProgress(currentProgress);
+
         if (player.getPlayQueue().getItem().getUrl().equals(url)) {
             updatePlaybackProgress(currentProgress, duration);
         }
@@ -2524,7 +2529,19 @@ public final class VideoDetailFragment
         final int drawable = playerIsPlaying
                 ? R.drawable.ic_pause
                 : R.drawable.ic_play_arrow;
-        binding.overlayPlayPauseButton.setImageResource(drawable);
+        final ImageButton button = binding.overlayPlayPauseButton;
+        if (Integer.valueOf(drawable).equals(button.getTag())) {
+            return;
+        }
+        final boolean firstImage = button.getTag() == null;
+        button.setTag(drawable);
+        button.setImageResource(drawable);
+        if (!firstImage) {
+            button.setScaleX(0.6f);
+            button.setScaleY(0.6f);
+            button.animate().scaleX(1).scaleY(1).setDuration(280)
+                    .setInterpolator(new OvershootInterpolator()).start();
+        }
     }
 
     private void setOverlayLook(final AppBarLayout appBar,

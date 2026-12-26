@@ -1,10 +1,5 @@
 package org.schabi.newpipe.fragments;
 
-import static android.widget.RelativeLayout.ABOVE;
-import static android.widget.RelativeLayout.ALIGN_PARENT_BOTTOM;
-import static android.widget.RelativeLayout.ALIGN_PARENT_TOP;
-import static android.widget.RelativeLayout.BELOW;
-
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
@@ -16,17 +11,19 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.RelativeLayout;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.graphics.ColorUtils;
+import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentStatePagerAdapterMenuWorkaround;
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 import androidx.preference.PreferenceManager;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.ViewPager;
 
 import com.google.android.material.tabs.TabLayout;
@@ -43,12 +40,17 @@ import org.schabi.newpipe.settings.tabs.TabsManager;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.ServiceHelper;
 import org.schabi.newpipe.util.ThemeHelper;
+import org.schabi.newpipe.views.FloatingNavBar;
 import org.schabi.newpipe.views.ScrollableTabLayout;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 public class MainFragment extends BaseFragment implements TabLayout.OnTabSelectedListener {
+    private static final int MAX_ITEMS_TO_SCROLL = 12;
+
     private FragmentMainBinding binding;
     private SelectedTabsPagerAdapter pagerAdapter;
 
@@ -62,6 +64,7 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
     private String youtubeRestrictedModeEnabledKey;
     private boolean mainTabsPositionBottom;
     private String mainTabsPositionKey;
+    private boolean ignorePageScroll = false;
 
     /*//////////////////////////////////////////////////////////////////////////
     // Fragment's LifeCycle
@@ -89,6 +92,17 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         youtubeRestrictedModeEnabled = prefs.getBoolean(youtubeRestrictedModeEnabledKey, false);
         mainTabsPositionKey = getString(R.string.main_tabs_position_key);
         mainTabsPositionBottom = prefs.getBoolean(mainTabsPositionKey, true);
+
+        getChildFragmentManager().registerFragmentLifecycleCallbacks(
+                new FragmentManager.FragmentLifecycleCallbacks() {
+                    @Override
+                    public void onFragmentViewCreated(@NonNull final FragmentManager fm,
+                                                      @NonNull final Fragment fragment,
+                                                      @NonNull final View view,
+                                                      @Nullable final Bundle savedState) {
+                        makeSpaceForFloatingBar(fragment, view);
+                    }
+                }, true);
     }
 
     @Override
@@ -104,11 +118,45 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
 
         binding = FragmentMainBinding.bind(rootView);
 
-        binding.mainTabLayout.setupWithViewPager(binding.pager);
         binding.mainTabLayout.addOnTabSelectedListener(this);
+        binding.pager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
+            @Override
+            public void onPageScrolled(final int position, final float offset, final int pixels) {
+                if (binding != null && !ignorePageScroll) {
+                    binding.floatingNavBar.onPageScrolled(position, offset);
+                }
+            }
 
-        setupTabs();
+            @Override
+            public void onPageSelected(final int position) {
+                if (binding != null && mainTabsPositionBottom) {
+                    binding.floatingNavBar.onPageSelected(position);
+                    updateTitleForTab(position);
+                }
+            }
+
+            @Override
+            public void onPageScrollStateChanged(final int state) {
+                // the indicator moves on its own after a tap until the user swipes the pages
+                if (state != ViewPager.SCROLL_STATE_SETTLING) {
+                    ignorePageScroll = false;
+                }
+            }
+        });
+        binding.floatingNavBar.setListener(new FloatingNavBar.Listener() {
+            @Override
+            public void onItemSelected(final int position) {
+                goToPage(position);
+            }
+
+            @Override
+            public void onItemReselected(final int position) {
+                scrollCurrentPageToTop();
+            }
+        });
+
         updateTabLayoutPosition();
+        setupTabs();
     }
 
     @Override
@@ -126,6 +174,8 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         if (mainTabsPositionBottom != newMainTabsPosition) {
             mainTabsPositionBottom = newMainTabsPosition;
             updateTabLayoutPosition();
+            // also recreates the pages, whose bottom space depends on the position
+            setupTabs();
         }
     }
 
@@ -202,6 +252,14 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
     }
 
     private void updateTabsIconAndDescription() {
+        if (mainTabsPositionBottom) {
+            binding.floatingNavBar.setItems(tabsList.stream()
+                    .map(tab -> new FloatingNavBar.Item(tab.getTabIconRes(requireContext()),
+                            tab.getTabName(requireContext())))
+                    .collect(Collectors.toList()), binding.pager.getCurrentItem());
+            return;
+        }
+
         for (int i = 0; i < tabsList.size(); i++) {
             final TabLayout.Tab tabToSet = binding.mainTabLayout.getTabAt(i);
             if (tabToSet != null) {
@@ -225,19 +283,14 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
 
     private void updateTabLayoutPosition() {
         final ScrollableTabLayout tabLayout = binding.mainTabLayout;
-        final ViewPager viewPager = binding.pager;
-        final boolean bottom = mainTabsPositionBottom;
-
-        // change layout params to make the tab layout appear either at the top or at the bottom
-        final var tabParams = (RelativeLayout.LayoutParams) tabLayout.getLayoutParams();
-        final var pagerParams = (RelativeLayout.LayoutParams) viewPager.getLayoutParams();
-
-        tabParams.removeRule(bottom ? ALIGN_PARENT_TOP : ALIGN_PARENT_BOTTOM);
-        tabParams.addRule(bottom ? ALIGN_PARENT_BOTTOM : ALIGN_PARENT_TOP);
-        pagerParams.removeRule(bottom ? BELOW : ABOVE);
-        pagerParams.addRule(bottom ? ABOVE : BELOW, R.id.main_tab_layout);
-        tabLayout.setLayoutParams(tabParams);
-        viewPager.setLayoutParams(pagerParams);
+        if (mainTabsPositionBottom) {
+            // the floating bar is used instead
+            tabLayout.setupWithViewPager(null);
+            tabLayout.setVisibility(View.GONE);
+            return;
+        }
+        binding.floatingNavBar.setVisibility(View.GONE);
+        tabLayout.setupWithViewPager(binding.pager);
 
         @ColorInt final int selectedColor =
                 ThemeHelper.resolveColorFromAttr(requireContext(), android.R.attr.colorAccent);
@@ -247,6 +300,68 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         tabLayout.setTabIconTint(tabLayout.getTabTextColors());
         tabLayout.setTabRippleColor(ColorStateList.valueOf(selectedColor).withAlpha(32));
         tabLayout.setSelectedTabIndicatorColor(ColorUtils.setAlphaComponent(selectedColor, 36));
+    }
+
+    private void goToPage(final int position) {
+        final ViewPager pager = binding.pager;
+        if (Math.abs(position - pager.getCurrentItem()) == 1) {
+            ignorePageScroll = true;
+            pager.setCurrentItem(position, true);
+            return;
+        }
+        // don't rush through all pages in between, let the new one fade in instead
+        pager.setCurrentItem(position, false);
+        pager.setAlpha(0);
+        pager.setScaleX(0.98f);
+        pager.setScaleY(0.98f);
+        pager.animate().alpha(1).scaleX(1).scaleY(1).setDuration(240)
+                .setInterpolator(new FastOutSlowInInterpolator()).start();
+    }
+
+    private void scrollCurrentPageToTop() {
+        getChildFragmentManager().getFragments().stream()
+                .filter(fragment -> fragment.isResumed() && fragment.getView() != null)
+                .map(fragment -> fragment.requireView().<RecyclerView>findViewById(R.id.items_list))
+                .filter(Objects::nonNull)
+                .findFirst()
+                .ifPresent(list -> {
+                    if (list.computeVerticalScrollOffset() > 3 * list.getHeight()) {
+                        // a long animation through hundreds of items would be tiring
+                        list.scrollToPosition(MAX_ITEMS_TO_SCROLL);
+                    }
+                    list.smoothScrollToPosition(0);
+                });
+    }
+
+    private void makeSpaceForFloatingBar(final Fragment fragment, final View view) {
+        if (!mainTabsPositionBottom || tabsManager.getTabs().size() < 2) {
+            return;
+        }
+        for (Fragment f = fragment; f != null && f != this; f = f.getParentFragment()) {
+            if (f instanceof DialogFragment) {
+                return;
+            }
+        }
+
+        final int inset = getResources().getDimensionPixelSize(R.dimen.floating_nav_inset);
+        final RecyclerView list = view.findViewById(R.id.items_list);
+        if (list != null) {
+            list.setClipToPadding(false);
+            list.setPadding(list.getPaddingLeft(), list.getPaddingTop(),
+                    list.getPaddingRight(), list.getPaddingBottom() + inset);
+            // not a RecyclerView.OnScrollListener, since lists clear them while loading
+            list.setOnScrollChangeListener((v, x, y, oldX, oldY) -> {
+                if (binding != null) {
+                    binding.floatingNavBar.onContentScrolled(y - oldY);
+                }
+            });
+        }
+        final View newItemsButton = view.findViewById(R.id.new_items_loaded_button);
+        if (newItemsButton != null) {
+            final var params = (ViewGroup.MarginLayoutParams) newItemsButton.getLayoutParams();
+            params.bottomMargin += inset;
+            newItemsButton.setLayoutParams(params);
+        }
     }
 
     @Override

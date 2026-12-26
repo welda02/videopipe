@@ -8,6 +8,7 @@
     android:paddingTop="@dimen/channel_item_grid_padding"
     android:paddingBottom="@dimen/channel_item_grid_padding"
     android:background="?attr/selectableItemBackground"
+    android:stateListAnimator="@animator/press_scale"
     android:clickable="true"
     android:focusable="true">
 

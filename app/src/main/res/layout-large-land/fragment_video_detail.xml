@@ -431,6 +431,7 @@
                                 android:layout_weight="1"
                                 android:layout_marginHorizontal="4dp"
                             android:background="@drawable/control_tile_background"
+                            android:stateListAnimator="@animator/press_scale"
                             android:maxLines="1"
                             android:ellipsize="end"
                                 android:clickable="true"
@@ -450,6 +451,7 @@
                                 android:layout_weight="1"
                                 android:layout_marginHorizontal="4dp"
                             android:background="@drawable/control_tile_background"
+                            android:stateListAnimator="@animator/press_scale"
                             android:maxLines="1"
                             android:ellipsize="end"
                                 android:clickable="true"
@@ -469,6 +471,7 @@
                                 android:layout_weight="1"
                                 android:layout_marginHorizontal="4dp"
                             android:background="@drawable/control_tile_background"
+                            android:stateListAnimator="@animator/press_scale"
                             android:maxLines="1"
                             android:ellipsize="end"
                                 android:clickable="true"
@@ -488,6 +491,7 @@
                                 android:layout_weight="1"
                                 android:layout_marginHorizontal="4dp"
                             android:background="@drawable/control_tile_background"
+                            android:stateListAnimator="@animator/press_scale"
                             android:maxLines="1"
                             android:ellipsize="end"
                                 android:clickable="true"
@@ -522,6 +526,7 @@
                                 android:layout_weight="1"
                                 android:layout_marginHorizontal="4dp"
                             android:background="@drawable/control_tile_background"
+                            android:stateListAnimator="@animator/press_scale"
                             android:maxLines="1"
                             android:ellipsize="end"
                                 android:clickable="true"
@@ -541,6 +546,7 @@
                                 android:layout_weight="1"
                                 android:layout_marginHorizontal="4dp"
                             android:background="@drawable/control_tile_background"
+                            android:stateListAnimator="@animator/press_scale"
                             android:maxLines="1"
                             android:ellipsize="end"
                                 android:clickable="true"
@@ -560,6 +566,7 @@
                                 android:layout_weight="1"
                                 android:layout_marginHorizontal="4dp"
                             android:background="@drawable/control_tile_background"
+                            android:stateListAnimator="@animator/press_scale"
                             android:maxLines="1"
                             android:ellipsize="end"
                                 android:clickable="true"
@@ -579,6 +586,7 @@
                                 android:layout_weight="1"
                                 android:layout_marginHorizontal="4dp"
                             android:background="@drawable/control_tile_background"
+                            android:stateListAnimator="@animator/press_scale"
                             android:maxLines="1"
                             android:ellipsize="end"
                                 android:clickable="true"
@@ -752,6 +760,15 @@
                 tools:ignore="RtlSymmetry" />
 
         </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/overlay_progress_bar"
+            style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:layout_marginTop="58dp"
+            android:importantForAccessibility="no"
+            android:progressDrawable="?attr/progress_horizontal_drawable" />
 
     </RelativeLayout>
 

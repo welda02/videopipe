@@ -4,19 +4,25 @@ import static org.schabi.newpipe.MainActivity.DEBUG;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.DialogInterface;
+import android.content.res.ColorStateList;
 import android.os.Build;
 import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
+import androidx.annotation.StringRes;
+import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+
 import org.schabi.newpipe.App;
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.databinding.SheetStreamActionsBinding;
 import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorUtil;
 import org.schabi.newpipe.error.UserAction;
@@ -25,7 +31,9 @@ import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.extractor.stream.StreamType;
 import org.schabi.newpipe.player.helper.PlayerHolder;
 import org.schabi.newpipe.util.StreamTypeUtil;
+import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.util.external_communication.KoreUtils;
+import org.schabi.newpipe.util.image.CoilHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,48 +46,74 @@ import java.util.stream.Stream;
  */
 public final class InfoItemDialog {
     private static final String TAG = Build.class.getSimpleName();
-    /**
-     * Ideally, {@link InfoItemDialog} would extend {@link AlertDialog}.
-     * However, extending {@link AlertDialog} requires many additional lines
-     * and brings more complexity to this class, especially the constructor.
-     * To circumvent this, an {@link AlertDialog.Builder} is used in the constructor.
-     * Its result is stored in this class variable to allow access via the {@link #show()} method.
-     */
-    private final AlertDialog dialog;
+    private final BottomSheetDialog dialog;
 
     private InfoItemDialog(@NonNull final Activity activity,
                            @NonNull final Fragment fragment,
                            @NonNull final StreamInfoItem info,
                            @NonNull final List<StreamDialogEntry> entries) {
+        dialog = new BottomSheetDialog(activity, R.style.ActionSheetTheme);
+        final SheetStreamActionsBinding binding =
+                SheetStreamActionsBinding.inflate(dialog.getLayoutInflater());
 
-        // Create the dialog's title
-        final View bannerView = View.inflate(activity, R.layout.dialog_title, null);
-        bannerView.setSelected(true);
+        CoilHelper.INSTANCE.loadThumbnail(binding.sheetThumbnail, info.getThumbnails());
+        binding.sheetTitle.setText(info.getName());
+        binding.sheetUploader.setText(info.getUploaderName());
+        binding.sheetUploader.setVisibility(
+                info.getUploaderName() == null ? View.GONE : View.VISIBLE);
 
-        final TextView titleView = bannerView.findViewById(R.id.itemTitleView);
-        titleView.setText(info.getName());
-
-        final TextView detailsView = bannerView.findViewById(R.id.itemAdditionalDetails);
-        if (info.getUploaderName() != null) {
-            detailsView.setText(info.getUploaderName());
-            detailsView.setVisibility(View.VISIBLE);
-        } else {
-            detailsView.setVisibility(View.GONE);
+        final ColorStateList iconColor = ColorStateList.valueOf(
+                ThemeHelper.resolveColorFromAttr(activity, android.R.attr.textColorSecondary));
+        for (final StreamDialogEntry entry : entries) {
+            final TextView row = (TextView) dialog.getLayoutInflater().inflate(
+                    R.layout.sheet_stream_action_item, binding.sheetActions, false);
+            row.setText(entry.getString(activity));
+            row.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    getIcon(entry.resource), 0, 0, 0);
+            TextViewCompat.setCompoundDrawableTintList(row, iconColor);
+            row.setOnClickListener(v -> {
+                dialog.dismiss();
+                entry.action.onClick(fragment, info);
+            });
+            binding.sheetActions.addView(row);
         }
 
-        // Get the entry's descriptions which are displayed in the dialog
-        final String[] items = entries.stream()
-                .map(entry -> entry.getString(activity)).toArray(String[]::new);
+        dialog.setContentView(binding.getRoot());
+        // always show all actions at once, also when there is little height
+        dialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+    }
 
-        // Call an entry's action / onClick method when the entry is selected.
-        final DialogInterface.OnClickListener action = (d, index) ->
-            entries.get(index).action.onClick(fragment, info);
-
-        dialog = new AlertDialog.Builder(activity)
-                .setCustomTitle(bannerView)
-                .setItems(items, action)
-                .create();
-
+    @DrawableRes
+    private static int getIcon(@StringRes final int entry) {
+        if (entry == R.string.show_channel_details) {
+            return R.drawable.ic_person;
+        } else if (entry == R.string.enqueue_stream) {
+            return R.drawable.ic_playlist_play;
+        } else if (entry == R.string.enqueue_next_stream) {
+            return R.drawable.ic_next;
+        } else if (entry == R.string.start_here_on_background) {
+            return R.drawable.ic_headset;
+        } else if (entry == R.string.start_here_on_popup) {
+            return R.drawable.ic_picture_in_picture;
+        } else if (entry == R.string.set_as_playlist_thumbnail
+                || entry == R.string.unset_playlist_thumbnail) {
+            return R.drawable.ic_art_track;
+        } else if (entry == R.string.delete) {
+            return R.drawable.ic_delete;
+        } else if (entry == R.string.add_to_playlist) {
+            return R.drawable.ic_playlist_add;
+        } else if (entry == R.string.play_with_kodi_title) {
+            return R.drawable.ic_cast;
+        } else if (entry == R.string.share) {
+            return R.drawable.ic_share;
+        } else if (entry == R.string.download) {
+            return R.drawable.ic_file_download;
+        } else if (entry == R.string.open_in_browser) {
+            return R.drawable.ic_language;
+        } else if (entry == R.string.mark_as_watched) {
+            return R.drawable.ic_done;
+        }
+        return R.drawable.ic_play_arrow;
     }
 
     public void show() {

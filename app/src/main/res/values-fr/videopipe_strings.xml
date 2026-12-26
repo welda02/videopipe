@@ -3,4 +3,5 @@
 <resources>
     <string name="back_button_controls_queue_title">Le bouton retour contrôle la file de lecture</string>
     <string name="back_button_controls_queue_summary">Appuyer sur retour relance la vidéo précédente de la file avant de quitter le lecteur</string>
+    <string name="videopipe_loading">Chargement…</string>
 </resources>

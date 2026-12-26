@@ -15,6 +15,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.evernote.android.state.State;
 
@@ -35,6 +36,7 @@ import org.schabi.newpipe.fragments.list.BaseListInfoFragment;
 import org.schabi.newpipe.util.ExtractorHelper;
 import org.schabi.newpipe.util.KioskTranslator;
 import org.schabi.newpipe.util.Localization;
+import org.schabi.newpipe.util.ThemeHelper;
 
 import io.reactivex.rxjava3.core.Single;
 
@@ -103,6 +105,21 @@ public class KioskFragment extends BaseListInfoFragment<StreamInfoItem, KioskInf
                              @Nullable final ViewGroup container,
                              @Nullable final Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_kiosk, container, false);
+    }
+
+    @Override
+    protected void initViews(final View rootView, final Bundle savedInstanceState) {
+        super.initViews(rootView, savedInstanceState);
+        final SwipeRefreshLayout refreshLayout = rootView.findViewById(R.id.swipe_refresh_layout);
+        refreshLayout.setColorSchemeColors(ThemeHelper.resolveColorFromAttr(
+                requireContext(), android.R.attr.colorAccent));
+        refreshLayout.setProgressBackgroundColorSchemeColor(ThemeHelper.resolveColorFromAttr(
+                requireContext(), androidx.appcompat.R.attr.colorBackgroundFloating));
+        refreshLayout.setOnRefreshListener(() -> {
+            // the outlines of the videos already show that something is loading
+            refreshLayout.setRefreshing(false);
+            reloadContent();
+        });
     }
 
     /*//////////////////////////////////////////////////////////////////////////
