@@ -11,7 +11,7 @@
     android:clickable="true"
     android:focusable="true">
 
-    <ImageView
+    <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/itemThumbnailView"
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -21,13 +21,14 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:ignore="RtlHardcoded" />
+        tools:ignore="RtlHardcoded"
+        app:shapeAppearance="@style/RoundedThumbnail.Large" />
 
     <View
         android:id="@+id/videoCountOverlay"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@color/playlist_stream_count_background_color"
+        android:background="@drawable/playlist_count_background"
         app:layout_constraintBottom_toBottomOf="@id/itemThumbnailView"
         app:layout_constraintEnd_toEndOf="@id/itemThumbnailView"
         app:layout_constraintTop_toTopOf="@id/itemThumbnailView"
@@ -63,6 +64,7 @@
 
     <org.schabi.newpipe.views.NewPipeTextView
         android:id="@+id/itemTitleView"
+        android:fontFamily="sans-serif-medium"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/margin_small"

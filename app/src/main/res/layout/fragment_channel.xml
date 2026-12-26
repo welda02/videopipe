@@ -125,7 +125,11 @@
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/channel_subscribe_button"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/pill_background"
+                    android:paddingHorizontal="18dp"
+                    android:textAllCaps="false"
                     android:text="@string/subscribe_button_title"
                     android:textSize="@dimen/channel_rss_title_size"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -146,12 +150,14 @@
             android:id="@+id/tab_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/colorPrimary"
+            android:background="?attr/windowBackground"
             app:tabGravity="fill"
-            app:tabIndicatorColor="@color/white"
+            app:tabIndicatorColor="?attr/colorAccent"
+            app:tabTextAppearance="@style/ChannelTabText"
+            app:tabSelectedTextColor="?attr/colorAccent"
             app:tabMode="scrollable"
-            app:tabRippleColor="@color/white"
-            app:tabTextColor="@color/white" />
+            app:tabRippleColor="?attr/colorControlHighlight"
+            app:tabTextColor="?android:attr/textColorSecondary" />
 
         <androidx.viewpager.widget.ViewPager
             android:id="@+id/view_pager"

@@ -12,6 +12,8 @@ signaler les bugs de VideoPipe et de ne pas lui proposer ce code : NewPipe refus
 - Les rapports de plantage ne sont plus adressés à l'équipe NewPipe.
 - Tourner l'écran pendant le chargement d'une vidéo ne doit plus relancer la vidéo précédente ni
   fausser le bouton retour.
+- Interface repensée : palette crème et terracotta commune à tous les services, onglets en bas avec
+  libellés, coins arrondis, grandes vignettes (grille sur tablette), titres en police à empattements.
 - Nouvelle option « Le bouton retour contrôle la file de lecture » (Vidéo et audio).
 
 ## Branches
@@ -30,6 +32,8 @@ signaler les bugs de VideoPipe et de ne pas lui proposer ce code : NewPipe refus
 
 `RebrandStringsTask` remplace « NewPipe » dans les traductions à la compilation : ne pas modifier les
 `strings.xml` d'origine. Les textes propres au fork vont dans `videopipe_strings.xml`.
+
+Styles, couleurs et formes propres au fork : `videopipe_styles.xml`, `videopipe_colors.xml`.
 
 ## APK signé
 

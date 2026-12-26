@@ -286,7 +286,7 @@
     <string name="caption_user_set_key">caption_user_set_key</string>
 
     <!-- Main-Tabs Position -->
-    <string name="main_tabs_position_key">main_tabs_position</string>
+    <string name="main_tabs_position_key">main_tabs_position_bottom</string>
 
     <!-- Content & History -->
     <string name="show_channel_tabs_key">channel_tabs</string>

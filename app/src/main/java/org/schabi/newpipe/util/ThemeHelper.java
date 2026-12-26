@@ -38,9 +38,6 @@ import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 
 import org.schabi.newpipe.R;
-import org.schabi.newpipe.extractor.NewPipe;
-import org.schabi.newpipe.extractor.StreamingService;
-import org.schabi.newpipe.extractor.exceptions.ExtractionException;
 import org.schabi.newpipe.info_list.ItemViewMode;
 
 public final class ThemeHelper {
@@ -152,30 +149,7 @@ public final class ThemeHelper {
             }
         }
 
-        if (serviceId <= -1) {
-            return baseTheme;
-        }
-
-        final StreamingService service;
-        try {
-            service = NewPipe.getService(serviceId);
-        } catch (final ExtractionException ignored) {
-            return baseTheme;
-        }
-
-        String themeName = "DarkTheme"; // default
-        if (baseTheme == R.style.LightTheme) {
-            themeName = "LightTheme";
-        } else if (baseTheme == R.style.BlackTheme) {
-            themeName = "BlackTheme";
-        }
-
-        themeName += "." + service.getServiceInfo().getName();
-        final int resourceId = getThemeOrDefault(themeName, baseTheme);
-
-        if (resourceId > 0) {
-            return resourceId;
-        }
+        // Unlike upstream, all services share the same colors
         return baseTheme;
     }
 
@@ -376,8 +350,10 @@ public final class ThemeHelper {
             final Configuration configuration = context.getResources().getConfiguration();
             final boolean useGrid = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
                     && configuration.isLayoutSizeAtLeast(Configuration.SCREENLAYOUT_SIZE_LARGE);
-            if (useGrid) {
+            if (useGrid || configuration.smallestScreenWidthDp >= 600) {
                 result = ItemViewMode.GRID;
+            } else if (configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
+                result = ItemViewMode.CARD;
             } else {
                 result = ItemViewMode.LIST;
             }
@@ -410,27 +386,5 @@ public final class ThemeHelper {
      */
     public static int getGridSpanCount(final Context context, final int minWidth) {
         return Math.max(1, context.getResources().getDisplayMetrics().widthPixels / minWidth);
-    }
-
-    @StyleRes
-    private static int getThemeOrDefault(final String name, @StyleRes final int baseTheme) {
-        return switch (name) {
-            case "LightTheme.YouTube" -> R.style.LightTheme_YouTube;
-            case "DarkTheme.YouTube" -> R.style.DarkTheme_YouTube;
-            case "BlackTheme.YouTube" -> R.style.BlackTheme_YouTube;
-            case "LightTheme.SoundCloud" -> R.style.LightTheme_SoundCloud;
-            case "DarkTheme.SoundCloud" -> R.style.DarkTheme_SoundCloud;
-            case "BlackTheme.SoundCloud" -> R.style.BlackTheme_SoundCloud;
-            case "LightTheme.PeerTube" -> R.style.LightTheme_PeerTube;
-            case "DarkTheme.PeerTube" -> R.style.DarkTheme_PeerTube;
-            case "BlackTheme.PeerTube" -> R.style.BlackTheme_PeerTube;
-            case "LightTheme.media.ccc.de" -> R.style.LightTheme_media_ccc_de;
-            case "DarkTheme.media.ccc.de" -> R.style.DarkTheme_media_ccc_de;
-            case "BlackTheme.media.ccc.de" -> R.style.BlackTheme_media_ccc_de;
-            case "LightTheme.Bandcamp" -> R.style.LightTheme_Bandcamp;
-            case "DarkTheme.Bandcamp" -> R.style.DarkTheme_Bandcamp;
-            case "BlackTheme.Bandcamp" -> R.style.BlackTheme_Bandcamp;
-            default -> baseTheme;
-        };
     }
 }

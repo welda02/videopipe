@@ -7,4 +7,11 @@
     android:layout_gravity="start"
     android:background="?android:attr/windowBackground"
     android:orientation="vertical"
+    app:itemIconTint="?android:attr/textColorSecondary"
+    app:itemShapeFillColor="@color/drawer_item_fill"
+    app:itemShapeInsetStart="12dp"
+    app:itemShapeInsetEnd="12dp"
+    app:itemHorizontalPadding="28dp"
+    app:itemShapeAppearance="@style/DrawerItemShape"
+    app:itemTextColor="?android:attr/textColorPrimary"
     app:headerLayout="@layout/drawer_header" />

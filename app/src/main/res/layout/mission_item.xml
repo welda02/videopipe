@@ -40,7 +40,7 @@
                 android:contentDescription="TODO"
                 android:scaleType="center"
                 android:src="@drawable/ic_more_vert"
-                app:tint="?attr/actionColor" />
+                app:tint="@color/white" />
 
         </RelativeLayout>
 
@@ -54,7 +54,7 @@
             android:gravity="center"
             android:padding="10dp"
             android:scaleType="fitXY"
-            app:tint="?attr/actionColor" />
+            app:tint="@color/white" />
 
         <org.schabi.newpipe.views.NewPipeTextView
             android:id="@+id/item_name"

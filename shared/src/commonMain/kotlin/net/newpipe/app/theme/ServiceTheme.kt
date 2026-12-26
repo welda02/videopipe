@@ -7,6 +7,7 @@ package net.newpipe.app.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.darkColorScheme
@@ -138,10 +139,12 @@ fun currentServiceScheme(
     useDarkTheme: Boolean = isSystemInDarkTheme(),
     service: Service = if (isPreview) Service.YOUTUBE else currentService()
 ): ColorScheme {
-    return when {
-        useDarkTheme -> service.darkScheme
-        else -> service.lightScheme
-    }
+    // Unlike upstream, all services share the colors of the app
+    val appScheme = MaterialTheme.colorScheme
+    return (if (useDarkTheme) service.darkScheme else service.lightScheme).copy(
+        primaryContainer = appScheme.surface,
+        onPrimaryContainer = appScheme.onSurface
+    )
 }
 
 /**
