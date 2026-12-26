@@ -1,0 +1,38 @@
+# VideoPipe
+
+VideoPipe est un fork non officiel de [NewPipe](https://github.com/TeamNewPipe/NewPipe), sous licence
+GPL-3.0-or-later. Il n'est ni affilié à l'équipe NewPipe, ni soutenu par elle. Merci de ne pas lui
+signaler les bugs de VideoPipe et de ne pas lui proposer ce code : NewPipe refuse les contributions
+écrites avec une IA.
+
+## Différences avec NewPipe
+
+- Nom, icône et identifiant (`io.github.welda02.videopipe`) distincts : les deux applications
+  peuvent être installées côte à côte.
+- Les rapports de plantage ne sont plus adressés à l'équipe NewPipe.
+- Tourner l'écran pendant le chargement d'une vidéo ne doit plus relancer la vidéo précédente ni
+  fausser le bouton retour.
+- Nouvelle option « Le bouton retour contrôle la file de lecture » (Vidéo et audio).
+
+## Branches
+
+- `main` : VideoPipe, basé sur les versions stables de NewPipe.
+- `dev`, `master` : copies de NewPipe, à ne pas modifier.
+
+## Intégrer une nouvelle version de NewPipe
+
+1. Récupérer le dernier tag stable `vX.Y.Z` de `TeamNewPipe/NewPipe` (pas les branches
+   `release/*`, encore en préparation). S'il est déjà dans `main`, il n'y a rien à faire.
+2. Créer `sync/vX.Y.Z` depuis `main` et y fusionner le tag avec `git merge` (pas de squash ni de
+   rebase), en gardant les différences listées ci-dessus.
+3. Lancer `./gradlew assembleDebug testDebugUnitTest -DskipFormatKtlint`.
+4. Pousser la branche, puis la fusionner dans `main` seulement si tout passe.
+
+`RebrandStringsTask` remplace « NewPipe » dans les traductions à la compilation : ne pas modifier les
+`strings.xml` d'origine. Les textes propres au fork vont dans `videopipe_strings.xml`.
+
+## APK signé
+
+Le workflow « VideoPipe APK » publie un APK dans les Releases si ces secrets GitHub Actions existent :
+`VIDEOPIPE_KEYSTORE_BASE64` et `VIDEOPIPE_KEYSTORE_PASSWORD`. La clé doit rester la même et ne jamais
+être ajoutée au dépôt : sans elle, Android refuse de mettre à jour l'application installée.

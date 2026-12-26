@@ -1,0 +1,49 @@
+name: VideoPipe APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'sync/**']
+    paths-ignore: ['**/*.md', 'doc/**', 'fastlane/**', 'assets/**']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: gradle/actions/wrapper-validation@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: 21
+          distribution: temurin
+          cache: gradle
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest -DskipFormatKtlint --stacktrace
+
+      - name: Build signed APK
+        id: apk
+        env:
+          KEYSTORE_BASE64: ${{ secrets.VIDEOPIPE_KEYSTORE_BASE64 }}
+          VIDEOPIPE_KEYSTORE_PASSWORD: ${{ secrets.VIDEOPIPE_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::Signing secrets are missing, no installable APK is published (see VIDEOPIPE.md)"
+            exit 0
+          fi
+          export VIDEOPIPE_KEYSTORE="$RUNNER_TEMP/videopipe.p12"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$VIDEOPIPE_KEYSTORE"
+          ./gradlew assembleRelease -DskipFormatKtlint --stacktrace
+          version="$(jq -r '.elements[0].versionName' app/build/outputs/apk/release/output-metadata.json)"
+          mv app/build/outputs/apk/release/*.apk "VideoPipe-$version-$GITHUB_RUN_NUMBER.apk"
+          echo "tag=v$version-videopipe.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        if: steps.apk.outputs.tag != '' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.apk.outputs.tag }}
+        run: gh release create "$TAG" VideoPipe-*.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes

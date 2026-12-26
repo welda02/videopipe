@@ -11,5 +11,9 @@ const val NEWPIPE_VERSION_SDK_TARGET = 35
 const val NEWPIPE_VERSION_CODE = 1017
 const val NEWPIPE_VERSION_NAME = "0.29.3"
 
+// Identity of this fork. The namespaces below stay the same as upstream to keep merges simple.
+const val VIDEOPIPE_APPLICATION_ID = "io.github.welda02.videopipe"
+const val VIDEOPIPE_APP_NAME = "VideoPipe"
+
 const val NEWPIPE_APPLICATION_ID_OLD = "org.schabi.newpipe"
 const val NEWPIPE_APPLICATION_ID_NEW = "net.newpipe.app"
