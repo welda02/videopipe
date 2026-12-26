@@ -4,4 +4,33 @@
     <string name="back_button_controls_queue_title">Le bouton retour contrôle la file de lecture</string>
     <string name="back_button_controls_queue_summary">Appuyer sur retour relance la vidéo précédente de la file avant de quitter le lecteur</string>
     <string name="videopipe_loading">Chargement…</string>
+    <string name="action_browser_short">Navigateur</string>
+    <string name="related_tab_short">Similaires</string>
+    <string name="description_tab_short">Infos</string>
+    <string name="sponsor_block_enable_title">Passer les séquences sponsorisées</string>
+    <string name="sponsor_block_enable_summary">Passe les publicités intégrées aux vidéos YouTube et signalées par d’autres spectateurs. Revenez en arrière pour voir une séquence passée.</string>
+    <string name="sponsor_block_categories_title">Séquences à passer</string>
+    <string name="sponsor_block_categories_summary">Sponsors, intros, rappels d’abonnement…</string>
+    <string name="sponsor_block_about_title">À propos de SponsorBlock</string>
+    <string name="sponsor_block_about_summary">Les séquences proviennent de sponsor.ajay.app, une base communautaire sous licence CC BY-NC-SA 4.0. L’identifiant de la vidéo n’est pas transmis tel quel.</string>
+    <string name="sponsor_block_skipped">Passé : %1$s</string>
+    <string name="play_queue_clear_upcoming">Retirer les vidéos à venir</string>
+    <string name="play_queue_play_next">Lire juste après</string>
+    <string name="play_queue_position">%1$d sur %2$d</string>
+    <string name="play_queue_removed">Retiré : %1$s</string>
+    <string-array name="sponsor_block_category_names">
+        <item>Sponsor</item>
+        <item>Autopromotion</item>
+        <item>Rappel d’abonnement ou de « j’aime »</item>
+        <item>Intro</item>
+        <item>Outro et générique</item>
+        <item>Aperçu ou récapitulatif</item>
+        <item>Passage sans musique d’un clip</item>
+        <item>Digression, blagues</item>
+    </string-array>
+    <plurals name="play_queue_removed_count">
+        <item quantity="one">%d vidéo retirée</item>
+        <item quantity="many">%d vidéos retirées</item>
+        <item quantity="other">%d vidéos retirées</item>
+    </plurals>
 </resources>

@@ -4,4 +4,34 @@
     <string name="back_button_controls_queue_title">Back button controls the queue</string>
     <string name="back_button_controls_queue_summary">Pressing back plays the previous video in the queue before leaving the player</string>
     <string name="videopipe_loading">Loading…</string>
+    <string name="action_browser_short">Browser</string>
+    <string name="action_kodi_short" translatable="false">Kodi</string>
+    <string name="related_tab_short">Related</string>
+    <string name="description_tab_short">Info</string>
+    <string name="sponsor_block_title" translatable="false">SponsorBlock</string>
+    <string name="sponsor_block_enable_title">Skip sponsored segments</string>
+    <string name="sponsor_block_enable_summary">Skips the advertisements inside YouTube videos that other viewers reported. Seek back to watch a skipped segment.</string>
+    <string name="sponsor_block_categories_title">What to skip</string>
+    <string name="sponsor_block_categories_summary">Sponsors, intros, reminders to subscribe…</string>
+    <string name="sponsor_block_about_title">About SponsorBlock</string>
+    <string name="sponsor_block_about_summary">The segments come from sponsor.ajay.app, a community database licensed under CC BY-NC-SA 4.0. The identifier of the video is not sent as such.</string>
+    <string name="sponsor_block_skipped">Skipped: %1$s</string>
+    <string name="play_queue_clear_upcoming">Remove the upcoming videos</string>
+    <string name="play_queue_play_next">Play next</string>
+    <string name="play_queue_position">%1$d of %2$d</string>
+    <string name="play_queue_removed">Removed: %1$s</string>
+    <string-array name="sponsor_block_category_names">
+        <item>Sponsor</item>
+        <item>Self-promotion</item>
+        <item>Reminder to like or subscribe</item>
+        <item>Intro</item>
+        <item>Outro and credits</item>
+        <item>Preview or recap</item>
+        <item>Non-music part of a music video</item>
+        <item>Filler, jokes</item>
+    </string-array>
+    <plurals name="play_queue_removed_count">
+        <item quantity="one">%d video removed</item>
+        <item quantity="other">%d videos removed</item>
+    </plurals>
 </resources>

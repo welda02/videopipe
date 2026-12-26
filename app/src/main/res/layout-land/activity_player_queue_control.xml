@@ -53,7 +53,8 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_above="@+id/playback_controls_top"
-            android:background="?attr/selectableItemBackground"
+            android:layout_margin="4dp"
+            android:background="@drawable/control_tile_background"
             android:clickable="true"
             android:focusable="true"
             android:orientation="vertical"
@@ -88,7 +89,7 @@
             android:layout_height="wrap_content"
             android:layout_above="@+id/playback_controls_top"
             android:layout_centerInParent="true"
-            android:background="#c0000000"
+            android:background="@drawable/player_label_background"
             android:paddingLeft="30dp"
             android:paddingTop="5dp"
             android:paddingRight="30dp"
@@ -107,7 +108,7 @@
             android:layout_height="60dp"
             android:layout_above="@+id/playback_controls_bottom"
             android:orientation="horizontal"
-            android:paddingTop="10dp"
+            android:paddingTop="4dp"
             tools:ignore="RtlHardcoded">
 
             <ImageButton
@@ -123,7 +124,7 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/exo_controls_rewind"
                 android:contentDescription="@string/rewind"
-                app:tint="?attr/colorAccent" />
+                app:tint="?attr/actionColor" />
 
             <ImageButton
                 android:id="@+id/control_play_pause"
@@ -134,13 +135,14 @@
                 android:layout_centerVertical="true"
                 android:layout_marginLeft="5dp"
                 android:layout_marginRight="5dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:background="@drawable/queue_play_background"
                 android:clickable="true"
                 android:focusable="true"
+                android:padding="10dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_pause"
                 android:contentDescription="@string/pause"
-                app:tint="?attr/colorAccent" />
+                app:tint="@color/white" />
 
             <ProgressBar
                 android:id="@+id/control_progress_bar"
@@ -173,7 +175,7 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/exo_controls_fastforward"
                 android:contentDescription="@string/forward"
-                app:tint="?attr/colorAccent" />
+                app:tint="?attr/actionColor" />
         </RelativeLayout>
 
         <RelativeLayout
@@ -200,7 +202,7 @@
                 android:minWidth="50dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_previous"
-                android:tint="?attr/colorAccent"
+                app:tint="?attr/actionColor"
                 android:contentDescription="@string/previous_stream" />
 
             <ImageButton
@@ -254,7 +256,7 @@
                 android:minWidth="50dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_next"
-                android:tint="?attr/colorAccent"
+                app:tint="?attr/actionColor"
                 android:contentDescription="@string/next_stream" />
         </RelativeLayout>
     </RelativeLayout>

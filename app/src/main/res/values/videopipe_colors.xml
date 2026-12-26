@@ -4,4 +4,12 @@
     <color name="light_text_secondary">#5E5D59</color>
     <color name="dark_text_primary">#FAF9F5</color>
     <color name="dark_text_secondary">#B8B5A9</color>
+    <!-- the video that is playing in the queue; translucent, as it is used on any background -->
+    <color name="queue_item_selected">#38D97757</color>
+    <!-- player controls, always over the video -->
+    <color name="player_option_background">#70141413</color>
+    <color name="player_accent">#E5825F</color>
+    <color name="player_track_background">#4DFFFFFF</color>
+    <color name="player_track_buffer">#66FFFFFF</color>
+    <color name="sponsor_segment">#FFD166</color>
 </resources>

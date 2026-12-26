@@ -95,7 +95,7 @@
         android:layout_marginBottom="5sp"
         android:text="@string/feed_new_items"
         android:textSize="12sp"
-        android:theme="@style/ServiceColoredButton"
+        style="@style/RoundedButton.Colored"
         android:visibility="gone"
         tools:visibility="visible" />
 

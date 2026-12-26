@@ -3,6 +3,7 @@ package org.schabi.newpipe.player.ui;
 import static android.view.ViewGroup.LayoutParams.MATCH_PARENT;
 import static org.schabi.newpipe.MainActivity.DEBUG;
 import static org.schabi.newpipe.QueueItemMenuUtil.openPopupMenu;
+import static org.schabi.newpipe.QueueItemMenuUtil.removeWithUndo;
 import static org.schabi.newpipe.extractor.ServiceList.YouTube;
 import static org.schabi.newpipe.ktx.ViewUtils.animate;
 import static org.schabi.newpipe.player.Player.STATE_COMPLETED;
@@ -79,7 +80,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutChangeListener {
     private static final String TAG = MainPlayerUi.class.getSimpleName();
@@ -204,14 +204,6 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                     }
                     return result;
                 });
-
-        binding.moreOptionsButton.setOnLongClickListener(v -> {
-            player.getFragmentListener()
-                    .ifPresent(PlayerServiceEventListener::onMoreOptionsLongClicked);
-            hideControls(0, 0);
-            hideSystemUIIfNeeded();
-            return true;
-        });
     }
 
     @Override
@@ -296,19 +288,14 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         super.setupElementsVisibility();
 
         closeItemsList();
-        showHideKodiButton();
         binding.fullScreenButton.setVisibility(View.GONE);
         setupScreenRotationButton();
         binding.resizeTextView.setVisibility(View.VISIBLE);
         binding.getRoot().findViewById(R.id.metadataView).setVisibility(View.VISIBLE);
-        binding.moreOptionsButton.setVisibility(View.VISIBLE);
         binding.topControls.setOrientation(LinearLayout.VERTICAL);
         binding.primaryControls.getLayoutParams().width = MATCH_PARENT;
-        binding.secondaryControls.setVisibility(View.INVISIBLE);
-        binding.moreOptionsButton.setImageDrawable(AppCompatResources.getDrawable(context,
-                R.drawable.ic_expand_more));
-        binding.share.setVisibility(View.VISIBLE);
-        binding.openInBrowser.setVisibility(View.VISIBLE);
+        binding.secondaryControls.setVisibility(View.VISIBLE);
+        updateFullscreenOnlyButtons();
         binding.switchMute.setVisibility(View.VISIBLE);
         binding.playerCloseButton.setVisibility(isFullscreen ? View.GONE : View.VISIBLE);
         // Top controls have a large minHeight which is allows to drag the player
@@ -330,6 +317,14 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 resources.getDimensionPixelSize(R.dimen.player_main_controls_padding),
                 resources.getDimensionPixelSize(R.dimen.player_main_buttons_padding)
         );
+
+        final int textPadding =
+                resources.getDimensionPixelSize(R.dimen.player_main_option_text_padding);
+        for (final View option : List.of(binding.qualityTextView, binding.audioTrackTextView,
+                binding.playbackSpeed, binding.captionTextView, binding.resizeTextView)) {
+            option.setBackgroundResource(R.drawable.player_option_background);
+            option.setPadding(textPadding, 0, textPadding, 0);
+        }
     }
     //endregion
 
@@ -533,10 +528,18 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         }
     }
 
+    /** These actions are also on the page of the video, i.e. only needed in fullscreen. */
+    private void updateFullscreenOnlyButtons() {
+        binding.share.setVisibility(isFullscreen ? View.VISIBLE : View.GONE);
+        binding.openInBrowser.setVisibility(isFullscreen ? View.VISIBLE : View.GONE);
+        showHideKodiButton();
+    }
+
     private void showHideKodiButton() {
         // show kodi button if it supports the current service and it is enabled in settings
         @Nullable final PlayQueue playQueue = player.getPlayQueue();
-        binding.playWithKodi.setVisibility(playQueue != null && playQueue.getItem() != null
+        binding.playWithKodi.setVisibility(isFullscreen
+                && playQueue != null && playQueue.getItem() != null
                 && KoreUtils.shouldShowPlayWithKodi(context, playQueue.getItem().getServiceId())
                 ? View.VISIBLE : View.GONE);
     }
@@ -800,7 +803,9 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             public void onSwiped(final int index) {
                 @Nullable final PlayQueue playQueue = player.getPlayQueue();
                 if (playQueue != null && index != -1) {
-                    playQueue.remove(index);
+                    removeWithUndo(playQueue, index, getParentActivity()
+                            .<View>map(activity -> activity.findViewById(android.R.id.content))
+                            .orElse(null));
                 }
             }
         };
@@ -841,11 +846,17 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         final int currentStream = playQueue.getIndex();
         final List<PlayQueueItem> streams = playQueue.getStreams();
 
-        final long before = streams.subList(0, currentStream).stream()
-                .collect(Collectors.summingLong(PlayQueueItem::getDuration)) * 1000;
-
-        final long after = streams.subList(currentStream, streams.size()).stream()
-                .collect(Collectors.summingLong(PlayQueueItem::getDuration)) * 1000;
+        // the duration of live streams is negative
+        long before = 0;
+        long after = 0;
+        for (int i = 0; i < streams.size(); i++) {
+            final long duration = Math.max(streams.get(i).getDuration(), 0) * 1000;
+            if (i < currentStream) {
+                before += duration;
+            } else {
+                after += duration;
+            }
+        }
 
         binding.itemsListHeaderDuration.setText(
                 String.format("%s/%s",
@@ -956,6 +967,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
         binding.metadataView.setVisibility(isFullscreen ? View.VISIBLE : View.GONE);
         binding.playerCloseButton.setVisibility(isFullscreen ? View.GONE : View.VISIBLE);
+        updateFullscreenOnlyButtons();
         setupScreenRotationButton();
     }
 

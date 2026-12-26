@@ -5,4 +5,5 @@
         android:color="@color/dark_border_color"
         android:dashWidth="4dp"
         android:dashGap="4dp" />
+    <corners android:radius="12dp" />
 </shape>

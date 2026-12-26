@@ -18,6 +18,13 @@ signaler les bugs de VideoPipe et de ne pas lui proposer ce code : NewPipe refus
   la barre se cache en défilant, retoucher l'onglet remonte en haut de la liste.
 - Silhouettes animées pendant le chargement (`SkeletonLoadingView.kt`), transitions entre les pages,
   panneau d'actions à l'appui long, tirer pour rafraîchir, progression dans le mini-lecteur.
+- SponsorBlock (`player/sponsorblock`) : passe les séquences sponsorisées des vidéos YouTube et les
+  colore sur la barre de lecture. Réglages dans « Vidéo et audio ». Seul le début du hachage de
+  l'identifiant de la vidéo est envoyé à `sponsor.ajay.app`.
+- Lecteur et page d'une vidéo : toutes les options sont visibles sans rien déplier, les onglets sous
+  la vidéo utilisent la même barre flottante que l'accueil.
+- File de lecture : position affichée, « Lire juste après », « Retirer les vidéos à venir »,
+  annulation après une suppression, glissement dans les deux sens.
 - Nouvelle option « Le bouton retour contrôle la file de lecture » (Vidéo et audio).
 
 ## Branches

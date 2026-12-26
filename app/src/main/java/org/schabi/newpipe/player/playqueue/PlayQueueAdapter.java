@@ -39,6 +39,8 @@ public class PlayQueueAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     private View footer = null;
 
     private Disposable playQueueReactor;
+    /** The size of the queue when the views were last told about a change. */
+    private int knownSize;
 
     public PlayQueueAdapter(final Context context, final PlayQueue playQueue) {
         if (playQueue.getBroadcastReceiver() == null) {
@@ -47,6 +49,7 @@ public class PlayQueueAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
 
         this.playQueueItemBuilder = new PlayQueueItemBuilder(context);
         this.playQueue = playQueue;
+        this.knownSize = playQueue.size();
 
         playQueue.getBroadcastReceiver().toObservable().subscribe(getReactor());
     }
@@ -91,7 +94,13 @@ public class PlayQueueAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 break;
             case APPEND:
                 final AppendEvent appendEvent = (AppendEvent) message;
-                notifyItemRangeInserted(playQueue.size(), appendEvent.getAmount());
+                final int firstAppended = playQueue.size() - appendEvent.getAmount();
+                if (firstAppended == knownSize) {
+                    notifyItemRangeInserted(firstAppended, appendEvent.getAmount());
+                } else {
+                    // an automatically queued item was replaced, or there are more changes to come
+                    notifyDataSetChanged();
+                }
                 break;
             case ERROR:
                 final ErrorEvent errorEvent = (ErrorEvent) message;
@@ -100,8 +109,12 @@ public class PlayQueueAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 break;
             case REMOVE:
                 final RemoveEvent removeEvent = (RemoveEvent) message;
-                notifyItemRemoved(removeEvent.getRemoveIndex());
-                notifyItemChanged(removeEvent.getQueueIndex());
+                if (playQueue.size() == knownSize - 1) {
+                    notifyItemRemoved(removeEvent.getRemoveIndex());
+                    notifyItemChanged(removeEvent.getQueueIndex());
+                } else {
+                    notifyDataSetChanged(); // several items were removed at once
+                }
                 break;
             case MOVE:
                 final MoveEvent moveEvent = (MoveEvent) message;
@@ -113,6 +126,7 @@ public class PlayQueueAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 notifyDataSetChanged();
                 break;
         }
+        knownSize = playQueue.size();
     }
 
     public void dispose() {

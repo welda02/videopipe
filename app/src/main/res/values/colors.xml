@@ -35,7 +35,7 @@
     <color name="dark_shadow_start_color">#82000000</color>
     <color name="dark_license_background_color">#30302E</color>
     <color name="dark_license_text_color">#FAF9F5</color>
-    <color name="dark_queue_background_color">#af000000</color>
+    <color name="dark_queue_background_color">#EB1C1B1A</color>
     <color name="dark_card_item_background_color">#30302E</color>
     <color name="dark_card_item_contrast_color">#3E3E3A</color>
     <color name="dark_border_color">#33DEDCD1</color>

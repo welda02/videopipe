@@ -190,6 +190,13 @@ public abstract class PlayerUi {
     }
 
     /**
+     * Called when the parts of the stream to skip were loaded or removed.
+     * @see Player#getSponsorSegments()
+     */
+    public void onSponsorSegmentsChanged() {
+    }
+
+    /**
      * Called when the thumbnail for the current metadata was loaded.
      * @param bitmap the thumbnail to process, or null if there is no thumbnail or there was an
      *               error when loading the thumbnail

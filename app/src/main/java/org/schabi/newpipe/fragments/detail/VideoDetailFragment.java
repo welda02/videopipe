@@ -4,7 +4,6 @@ import static android.text.TextUtils.isEmpty;
 import static org.schabi.newpipe.extractor.StreamingService.ServiceInfo.MediaCapability.COMMENTS;
 import static org.schabi.newpipe.extractor.stream.StreamExtractor.NO_AGE_LIMIT;
 import static org.schabi.newpipe.ktx.ViewUtils.animate;
-import static org.schabi.newpipe.ktx.ViewUtils.animateRotation;
 import static org.schabi.newpipe.player.helper.PlayerHelper.globalScreenOrientationLocked;
 import static org.schabi.newpipe.player.helper.PlayerHelper.isClearingQueueConfirmationRequired;
 import static org.schabi.newpipe.util.DependentPreferenceHelper.getResumePlaybackEnabled;
@@ -12,7 +11,6 @@ import static org.schabi.newpipe.util.ExtractorHelper.showMetaInfoInTextView;
 import static org.schabi.newpipe.util.ListHelper.getUrlAndNonTorrentStreams;
 import static org.schabi.newpipe.util.NavigationHelper.openPlayQueue;
 
-import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.BroadcastReceiver;
@@ -23,6 +21,7 @@ import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.database.ContentObserver;
 import android.graphics.Color;
+import android.graphics.Outline;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
@@ -32,40 +31,40 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 import android.view.animation.OvershootInterpolator;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.RelativeLayout;
 import android.widget.Toast;
 
-import androidx.annotation.AttrRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.Toolbar;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
+import androidx.core.math.MathUtils;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.evernote.android.state.State;
 import com.google.android.exoplayer2.PlaybackException;
 import com.google.android.exoplayer2.PlaybackParameters;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.tabs.TabLayout;
 
 import org.schabi.newpipe.App;
 import org.schabi.newpipe.R;
@@ -123,6 +122,7 @@ import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.util.external_communication.KoreUtils;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 import org.schabi.newpipe.util.image.CoilHelper;
+import org.schabi.newpipe.views.FloatingNavBar;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -170,12 +170,6 @@ public final class VideoDetailFragment
     private boolean showRelatedItems;
     private boolean showDescription;
     private String selectedTabTag;
-    @AttrRes
-    @NonNull
-    final List<Integer> tabIcons = new ArrayList<>();
-    @StringRes
-    @NonNull
-    final List<Integer> tabContentDescriptions = new ArrayList<>();
     private boolean tabSettingsChanged = false;
     private int lastAppBarVerticalOffset = Integer.MAX_VALUE; // prevents useless updates
 
@@ -228,6 +222,8 @@ public final class VideoDetailFragment
 
     private BottomSheetBehavior<FrameLayout> bottomSheetBehavior;
     private BottomSheetBehavior.BottomSheetCallback bottomSheetCallback;
+    /** How far the mini player is expanded, see {@link #setExpansion}. */
+    private float expansion = 1;
     private BroadcastReceiver broadcastReceiver;
 
     /*//////////////////////////////////////////////////////////////////////////
@@ -474,7 +470,7 @@ public final class VideoDetailFragment
     //////////////////////////////////////////////////////////////////////////*/
 
     private void setOnClickListeners() {
-        binding.detailTitleRootLayout.setOnClickListener(v -> toggleTitleAndSecondaryControls());
+        binding.detailTitleRootLayout.setOnClickListener(v -> toggleTitle());
         binding.detailUploaderRootLayout.setOnClickListener(makeOnClickListener(info -> {
             if (isEmpty(info.getSubChannelUrl())) {
                 if (!isEmpty(info.getUploaderUrl())) {
@@ -610,19 +606,10 @@ public final class VideoDetailFragment
         }
     }
 
-    private void toggleTitleAndSecondaryControls() {
-        if (binding.detailSecondaryControlPanel.getVisibility() == View.GONE) {
-            binding.detailVideoTitleView.setMaxLines(10);
-            animateRotation(binding.detailToggleSecondaryControlsView,
-                    VideoPlayerUi.DEFAULT_CONTROLS_DURATION, 180);
-            binding.detailSecondaryControlPanel.setVisibility(View.VISIBLE);
-        } else {
-            binding.detailVideoTitleView.setMaxLines(2);
-            animateRotation(binding.detailToggleSecondaryControlsView,
-                    VideoPlayerUi.DEFAULT_CONTROLS_DURATION, 0);
-            binding.detailSecondaryControlPanel.setVisibility(View.GONE);
-        }
-        // view pager height has changed, update the tab layout
+    private void toggleTitle() {
+        final boolean isExpanded = binding.detailVideoTitleView.getMaxLines() > 2;
+        binding.detailVideoTitleView.setMaxLines(isExpanded ? 2 : 10);
+        // view pager height has changed, update the tab bar
         updateTabLayoutVisibility();
     }
 
@@ -636,7 +623,36 @@ public final class VideoDetailFragment
 
         pageAdapter = new TabAdapter(getChildFragmentManager());
         binding.viewPager.setAdapter(pageAdapter);
-        binding.tabLayout.setupWithViewPager(binding.viewPager);
+        binding.tabBar.setupWithPager(binding.viewPager, this::scrollCurrentTabToTop);
+        getChildFragmentManager().registerFragmentLifecycleCallbacks(
+                new FragmentManager.FragmentLifecycleCallbacks() {
+                    @Override
+                    public void onFragmentViewCreated(@NonNull final FragmentManager fm,
+                                                      @NonNull final Fragment fragment,
+                                                      @NonNull final View view,
+                                                      @Nullable final Bundle savedState) {
+                        final View content = findScrollableContent(fragment, view);
+                        if (binding != null && content != null) {
+                            binding.tabBar.followContent((ViewGroup) content);
+                        }
+                    }
+                }, false);
+
+        final float cardRadius = getResources().getDimension(R.dimen.mini_player_card_radius);
+        final int cardHeight =
+                getResources().getDimensionPixelSize(R.dimen.mini_player_card_height);
+        final int cardMargin =
+                getResources().getDimensionPixelSize(R.dimen.mini_player_card_margin);
+        binding.getRoot().setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(final View view, final Outline outline) {
+                final int margin = Math.round(cardMargin * (1 - expansion));
+                final int bottom = Math.round(
+                        cardHeight + (view.getHeight() - cardHeight) * expansion);
+                outline.setRoundRect(margin, 0, view.getWidth() - margin, bottom,
+                        cardRadius * (1 - expansion));
+            }
+        });
 
         binding.detailThumbnailRootLayout.requestFocus();
 
@@ -934,28 +950,27 @@ public final class VideoDetailFragment
             selectedTabTag = pageAdapter.getItemTitle(binding.viewPager.getCurrentItem());
         }
         pageAdapter.clearAllItems();
-        tabIcons.clear();
-        tabContentDescriptions.clear();
+        final List<FloatingNavBar.Item> tabs = new ArrayList<>();
 
         if (shouldShowComments()) {
             pageAdapter.addFragment(
                     CommentsFragment.getInstance(serviceId, url, title), COMMENTS_TAB_TAG);
-            tabIcons.add(R.drawable.ic_comment);
-            tabContentDescriptions.add(R.string.comments_tab_description);
+            tabs.add(new FloatingNavBar.Item(R.drawable.ic_comment,
+                    getString(R.string.comments_tab_description)));
         }
 
         if (showRelatedItems && binding.relatedItemsLayout == null) {
             // temp empty fragment. will be updated in handleResult
             pageAdapter.addFragment(EmptyFragment.newInstance(false), RELATED_TAB_TAG);
-            tabIcons.add(R.drawable.ic_art_track);
-            tabContentDescriptions.add(R.string.related_items_tab_description);
+            tabs.add(new FloatingNavBar.Item(R.drawable.ic_playlist_play,
+                    getString(R.string.related_tab_short)));
         }
 
         if (showDescription) {
             // temp empty fragment. will be updated in handleResult
             pageAdapter.addFragment(EmptyFragment.newInstance(false), DESCRIPTION_TAB_TAG);
-            tabIcons.add(R.drawable.ic_description);
-            tabContentDescriptions.add(R.string.description_tab_description);
+            tabs.add(new FloatingNavBar.Item(R.drawable.ic_info_outline,
+                    getString(R.string.description_tab_short)));
         }
 
         if (pageAdapter.getCount() == 0) {
@@ -968,26 +983,10 @@ public final class VideoDetailFragment
             if (position != -1) {
                 binding.viewPager.setCurrentItem(position);
             }
-            updateTabIconsAndContentDescriptions();
         }
+        binding.tabBar.setItems(tabs, binding.viewPager.getCurrentItem());
         // the page adapter now contains tabs: show the tab layout
         updateTabLayoutVisibility();
-    }
-
-    /**
-     * To be called whenever {@link #pageAdapter} is modified, since that triggers a refresh in
-     * {@link FragmentVideoDetailBinding#tabLayout} resetting all tab's icons and content
-     * descriptions. This reads icons from {@link #tabIcons} and content descriptions from
-     * {@link #tabContentDescriptions}, which are all set in {@link #initTabs()}.
-     */
-    private void updateTabIconsAndContentDescriptions() {
-        for (int i = 0; i < tabIcons.size(); ++i) {
-            final TabLayout.Tab tab = binding.tabLayout.getTabAt(i);
-            if (tab != null) {
-                tab.setIcon(tabIcons.get(i));
-                tab.setContentDescription(tabContentDescriptions.get(i));
-            }
-        }
     }
 
     private void updateTabs(@NonNull final StreamInfo info) {
@@ -1010,7 +1009,6 @@ public final class VideoDetailFragment
         // make sure the tab layout is visible
         updateTabLayoutVisibility();
         pageAdapter.notifyDataSetUpdate();
-        updateTabIconsAndContentDescriptions();
     }
 
     private boolean shouldShowComments() {
@@ -1033,34 +1031,49 @@ public final class VideoDetailFragment
 
         if (pageAdapter.getCount() < 2 || binding.viewPager.getVisibility() != View.VISIBLE) {
             // hide tab layout if there is only one tab or if the view pager is also hidden
-            binding.tabLayout.setVisibility(View.GONE);
+            binding.tabBar.setVisibility(View.GONE);
         } else {
             // call `post()` to be sure `viewPager.getHitRect()`
             // is up to date and not being currently recomputed
-            binding.tabLayout.post(() -> {
+            binding.tabBar.post(() -> {
                 final var activity = getActivity();
-                if (activity != null) {
+                if (activity != null && binding != null) {
                     final Rect pagerHitRect = new Rect();
                     binding.viewPager.getHitRect(pagerHitRect);
 
                     final int height = DeviceUtils.getWindowHeight(activity.getWindowManager());
                     final int viewPagerVisibleHeight = height - pagerHitRect.top;
-                    // see TabLayout.DEFAULT_HEIGHT, which is equal to 48dp
-                    final float tabLayoutHeight = TypedValue.applyDimension(
-                            TypedValue.COMPLEX_UNIT_DIP, 48, getResources().getDisplayMetrics());
+                    final int tabBarSpace =
+                            getResources().getDimensionPixelSize(R.dimen.floating_nav_inset);
 
-                    if (viewPagerVisibleHeight > tabLayoutHeight * 2) {
-                        // no translation at all when viewPagerVisibleHeight > tabLayout.height * 3
-                        binding.tabLayout.setTranslationY(
-                                Math.max(0, tabLayoutHeight * 3 - viewPagerVisibleHeight));
-                        binding.tabLayout.setVisibility(View.VISIBLE);
-                    } else {
-                        // view pager is not visible enough
-                        binding.tabLayout.setVisibility(View.GONE);
-                    }
+                    // hide the bar if the view pager is not visible enough
+                    binding.tabBar.setVisibility(viewPagerVisibleHeight > tabBarSpace * 1.5f
+                            ? View.VISIBLE : View.GONE);
                 }
             });
         }
+    }
+
+    @Nullable
+    private View findScrollableContent(@NonNull final Fragment fragment,
+                                       @NonNull final View view) {
+        if (fragment.getId() != R.id.view_pager) {
+            return null; // e.g. the related items beside the video on tablets
+        }
+        return view instanceof NestedScrollView ? view : view.findViewById(R.id.items_list);
+    }
+
+    private void scrollCurrentTabToTop() {
+        for (final Fragment fragment : getChildFragmentManager().getFragments()) {
+            final View content = fragment.isResumed() && fragment.getView() != null
+                    ? findScrollableContent(fragment, fragment.getView()) : null;
+            if (content instanceof NestedScrollView) {
+                ((NestedScrollView) content).smoothScrollTo(0, 0);
+            } else if (content instanceof RecyclerView) {
+                ((RecyclerView) content).scrollToPosition(0);
+            }
+        }
+        scrollToTop();
     }
 
     public void scrollToTop() {
@@ -1454,7 +1467,7 @@ public final class VideoDetailFragment
     @Override
     public void handleError() {
         super.handleError();
-        setErrorImage(R.drawable.not_available_monkey);
+        setErrorImage(R.drawable.not_available);
 
         if (binding.relatedItemsLayout != null) { // hide related streams for tablets
             binding.relatedItemsLayout.setVisibility(View.INVISIBLE);
@@ -1462,7 +1475,7 @@ public final class VideoDetailFragment
 
         // hide comments / related streams / description tabs
         binding.viewPager.setVisibility(View.GONE);
-        binding.tabLayout.setVisibility(View.GONE);
+        binding.tabBar.setVisibility(View.GONE);
     }
 
     private void hideAgeRestrictedContent() {
@@ -1545,9 +1558,7 @@ public final class VideoDetailFragment
         binding.detailVideoTitleView.setMaxLines(2);
         animate(binding.detailVideoTitleView, true, 0);
 
-        binding.detailToggleSecondaryControlsView.setVisibility(View.GONE);
         binding.detailTitleRootLayout.setClickable(false);
-        binding.detailSecondaryControlPanel.setVisibility(View.GONE);
 
         if (binding.relatedItemsLayout != null) {
             if (showRelatedItems) {
@@ -1647,9 +1658,6 @@ public final class VideoDetailFragment
         }
 
         binding.detailTitleRootLayout.setClickable(true);
-        binding.detailToggleSecondaryControlsView.setRotation(0);
-        binding.detailToggleSecondaryControlsView.setVisibility(View.VISIBLE);
-        binding.detailSecondaryControlPanel.setVisibility(View.GONE);
 
         checkUpdateProgressInfo(info);
         CoilHelper.INSTANCE.loadDetailsThumbnail(binding.detailThumbnailImageView,
@@ -2010,26 +2018,6 @@ public final class VideoDetailFragment
                 : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
 
         activity.setRequestedOrientation(newOrientation);
-    }
-
-    /*
-     * Will scroll down to description view after long click on moreOptionsButton
-     * */
-    @Override
-    public void onMoreOptionsLongClicked() {
-        final CoordinatorLayout.LayoutParams params =
-                (CoordinatorLayout.LayoutParams) binding.appBarLayout.getLayoutParams();
-        final AppBarLayout.Behavior behavior = (AppBarLayout.Behavior) params.getBehavior();
-        final ValueAnimator valueAnimator = ValueAnimator
-                .ofInt(0, -binding.playerPlaceholder.getHeight());
-        valueAnimator.setInterpolator(new DecelerateInterpolator());
-        valueAnimator.addUpdateListener(animation -> {
-            behavior.setTopAndBottomOffset((int) animation.getAnimatedValue());
-            binding.appBarLayout.requestLayout();
-        });
-        valueAnimator.setInterpolator(new DecelerateInterpolator());
-        valueAnimator.setDuration(500);
-        valueAnimator.start();
     }
 
     /*//////////////////////////////////////////////////////////////////////////
@@ -2417,6 +2405,7 @@ public final class VideoDetailFragment
             bottomSheetBehavior.setPeekHeight(peekHeight);
             if (bottomSheetState == BottomSheetBehavior.STATE_COLLAPSED) {
                 binding.overlayLayout.setAlpha(MAX_OVERLAY_ALPHA);
+                setExpansion(0);
             } else if (bottomSheetState == BottomSheetBehavior.STATE_EXPANDED) {
                 binding.overlayLayout.setAlpha(0);
                 setOverlayElementsClickable(false);
@@ -2544,6 +2533,18 @@ public final class VideoDetailFragment
         }
     }
 
+    /**
+     * The mini player is a small card, which grows into the whole page. Everything outside of it is
+     * cut off, otherwise the video or the page would peek out from behind its round corners.
+     *
+     * @param newExpansion 0 for the mini player, 1 for the whole page
+     */
+    private void setExpansion(final float newExpansion) {
+        expansion = MathUtils.clamp(newExpansion, 0, 1);
+        binding.getRoot().setClipToOutline(expansion < 1);
+        binding.getRoot().invalidateOutline();
+    }
+
     private void setOverlayLook(final AppBarLayout appBar,
                                 final AppBarLayout.Behavior behavior,
                                 final float slideOffset) {
@@ -2552,6 +2553,7 @@ public final class VideoDetailFragment
         if (behavior == null || slideOffset < 0) {
             return;
         }
+        setExpansion(slideOffset);
         binding.overlayLayout.setAlpha(Math.min(MAX_OVERLAY_ALPHA, 1 - slideOffset));
         // These numbers are not special. They just do a cool transition
         behavior.setTopAndBottomOffset(
@@ -2560,6 +2562,8 @@ public final class VideoDetailFragment
     }
 
     private void setOverlayElementsClickable(final boolean enable) {
+        // catches touches beside the card, which would reach the hidden page otherwise
+        binding.overlayLayout.setClickable(enable);
         binding.overlayThumbnail.setClickable(enable);
         binding.overlayThumbnail.setLongClickable(enable);
         binding.overlayMetadataLayout.setClickable(enable);

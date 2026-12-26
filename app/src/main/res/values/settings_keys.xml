@@ -26,6 +26,22 @@
     <string name="screen_brightness_key">screen_brightness_key</string>
     <string name="screen_brightness_timestamp_key">screen_brightness_timestamp_key</string>
     <string name="clear_queue_confirmation_key">clear_queue_confirmation_key</string>
+    <string name="sponsor_block_key" translatable="false">sponsor_block</string>
+    <string name="sponsor_block_categories_key" translatable="false">sponsor_block_categories</string>
+    <string name="sponsor_block_about_key" translatable="false">sponsor_block_about</string>
+    <string-array name="sponsor_block_category_values" translatable="false">
+        <item>sponsor</item>
+        <item>selfpromo</item>
+        <item>interaction</item>
+        <item>intro</item>
+        <item>outro</item>
+        <item>preview</item>
+        <item>music_offtopic</item>
+        <item>filler</item>
+    </string-array>
+    <string-array name="sponsor_block_default_categories" translatable="false">
+        <item>sponsor</item>
+    </string-array>
     <string name="back_button_controls_queue_key" translatable="false">back_button_controls_queue</string>
     <string name="ignore_hardware_media_buttons_key">ignore_hardware_media_buttons_key</string>
 

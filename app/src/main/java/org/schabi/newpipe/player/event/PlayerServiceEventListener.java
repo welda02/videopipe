@@ -9,7 +9,6 @@ public interface PlayerServiceEventListener extends PlayerEventListener {
 
     void onScreenRotationButtonClicked();
 
-    void onMoreOptionsLongClicked();
 
     void onPlayerError(PlaybackException error, boolean isCatchableException);
 

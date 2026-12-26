@@ -23,12 +23,15 @@ public class PlayQueueItemBuilder {
     public void buildStreamInfoItem(final PlayQueueItemHolder holder, final PlayQueueItem item) {
         if (!TextUtils.isEmpty(item.getTitle())) {
             holder.itemVideoTitleView.setText(item.getTitle());
+        } else {
+            holder.itemVideoTitleView.setText(""); // the view may have been used for another item
         }
         holder.itemAdditionalDetailsView.setText(Localization.concatenateStrings(item.getUploader(),
                 ServiceHelper.getNameOfServiceById(item.getServiceId())));
 
         if (item.getDuration() > 0) {
             holder.itemDurationView.setText(Localization.getDurationString(item.getDuration()));
+            holder.itemDurationView.setVisibility(View.VISIBLE);
         } else {
             holder.itemDurationView.setVisibility(View.GONE);
         }

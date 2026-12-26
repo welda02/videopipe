@@ -327,6 +327,49 @@ public abstract class PlayQueue implements Serializable {
     }
 
     /**
+     * Removes all items after the current one.
+     *
+     * @return the removed items, so that the user can get them back using {@link #append}
+     */
+    @NonNull
+    public synchronized List<PlayQueueItem> removeUpcoming() {
+        final int firstUpcoming = getIndex() + 1;
+        if (firstUpcoming >= size()) {
+            return List.of();
+        }
+        final List<PlayQueueItem> removed =
+                new ArrayList<>(streams.subList(firstUpcoming, size()));
+        for (int i = size() - 1; i >= firstUpcoming; i--) {
+            remove(i);
+        }
+        return removed;
+    }
+
+    /**
+     * Puts an item back to where it was removed from, without changing what is being played.
+     *
+     * @param index the index the item had before it was removed
+     * @param item  the item
+     */
+    public synchronized void restore(final int index, @NonNull final PlayQueueItem item) {
+        append(List.of(item));
+        move(size() - 1, Math.min(index, size() - 1));
+    }
+
+    /**
+     * Moves an item right after the current one.
+     *
+     * @param index the index of the item
+     */
+    public synchronized void moveNext(final int index) {
+        final int current = getIndex();
+        if (index != current) {
+            // the current item shifts by one if the moved one was before it
+            move(index, index < current ? current : current + 1);
+        }
+    }
+
+    /**
      * Report an exception for the item at the current index in order and skip to the next one
      * <p>
      * This is done as a separate event as the underlying manager may have

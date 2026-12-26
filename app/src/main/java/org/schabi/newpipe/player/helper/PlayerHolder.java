@@ -286,13 +286,6 @@ public final class PlayerHolder {
                 }
 
                 @Override
-                public void onMoreOptionsLongClicked() {
-                    if (listener != null) {
-                        listener.onMoreOptionsLongClicked();
-                    }
-                }
-
-                @Override
                 public void onPlayerError(final PlaybackException error,
                                           final boolean isCatchableException) {
                     if (listener != null) {

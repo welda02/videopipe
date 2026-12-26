@@ -1,6 +1,7 @@
 package org.schabi.newpipe.player;
 
 import static org.schabi.newpipe.QueueItemMenuUtil.openPopupMenu;
+import static org.schabi.newpipe.QueueItemMenuUtil.removeWithUndo;
 import static org.schabi.newpipe.player.helper.PlayerHelper.formatSpeed;
 
 import android.content.ComponentName;
@@ -20,12 +21,14 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.exoplayer2.PlaybackParameters;
+import com.google.android.material.snackbar.Snackbar;
 
 import org.schabi.newpipe.R;
 import org.schabi.newpipe.databinding.ActivityPlayerQueueControlBinding;
@@ -49,6 +52,7 @@ import org.schabi.newpipe.util.ServiceHelper;
 import org.schabi.newpipe.util.ThemeHelper;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 public final class PlayQueueActivity extends AppCompatActivity
@@ -129,6 +133,10 @@ public final class PlayQueueActivity extends AppCompatActivity
                     .setVisible(!player.popupPlayerSelected());
             menu.findItem(R.id.action_switch_background)
                     .setVisible(!player.audioPlayerSelected());
+            final PlayQueue playQueue = player.getPlayQueue();
+            // more videos would be loaded right away if the queue was not complete yet
+            menu.findItem(R.id.action_clear_upcoming).setVisible(playQueue != null
+                    && playQueue.isComplete() && playQueue.getIndex() + 1 < playQueue.size());
         }
         return super.onPrepareOptionsMenu(m);
     }
@@ -144,6 +152,9 @@ public final class PlayQueueActivity extends AppCompatActivity
             return true;
         } else if (itemId == R.id.action_append_playlist) {
             PlaylistDialog.showForPlayQueue(player, getSupportFragmentManager());
+            return true;
+        } else if (itemId == R.id.action_clear_upcoming) {
+            clearUpcoming();
             return true;
         } else if (itemId == R.id.action_playback_speed) {
             openPlaybackParameterDialog();
@@ -318,8 +329,8 @@ public final class PlayQueueActivity extends AppCompatActivity
 
             @Override
             public void onSwiped(final int index) {
-                if (index != -1) {
-                    player.getPlayQueue().remove(index);
+                if (index != -1 && player != null) {
+                    removeWithUndo(player.getPlayQueue(), index, queueControlBinding.playQueue);
                 }
             }
         };
@@ -351,6 +362,26 @@ public final class PlayQueueActivity extends AppCompatActivity
         };
     }
 
+    private void clearUpcoming() {
+        if (player == null || player.getPlayQueue() == null) {
+            return;
+        }
+        final PlayQueue playQueue = player.getPlayQueue();
+        final List<PlayQueueItem> removed = playQueue.removeUpcoming();
+        if (removed.isEmpty()) {
+            return;
+        }
+        Snackbar.make(queueControlBinding.playQueue, getResources().getQuantityString(
+                        R.plurals.play_queue_removed_count, removed.size(), removed.size()),
+                        Snackbar.LENGTH_LONG)
+                .setAction(R.string.undo, v -> {
+                    if (!playQueue.isDisposed()) {
+                        playQueue.append(removed);
+                    }
+                })
+                .show();
+    }
+
     private void scrollToSelected() {
         if (player == null) {
             return;
@@ -374,6 +405,19 @@ public final class PlayQueueActivity extends AppCompatActivity
         }
     }
 
+    // shows which video of the queue is being played below the title
+    private void updatePosition(final int currentIndex, final int size) {
+        final ActionBar actionBar = getSupportActionBar();
+        if (actionBar != null) {
+            final String position =
+                    getString(R.string.play_queue_position, currentIndex + 1, size);
+            if (!position.contentEquals(Objects.requireNonNullElse(
+                    actionBar.getSubtitle(), ""))) {
+                actionBar.setSubtitle(position);
+            }
+        }
+    }
+
     private void updateQueueTime(final int currentProgress) {
         if (player == null || player.getPlayQueue() == null) {
             queueControlBinding.queueTotalDuration.setVisibility(View.GONE);
@@ -389,13 +433,18 @@ public final class PlayQueueActivity extends AppCompatActivity
             return;
         }
 
-        final long before = streams.subList(0, currentIndex).stream()
-                .mapToLong(PlayQueueItem::getDuration)
-                .sum();
+        updatePosition(currentIndex, streams.size());
 
-        final long total = streams.stream()
-                .mapToLong(PlayQueueItem::getDuration)
-                .sum();
+        long before = 0;
+        long total = 0;
+        for (int i = 0; i < streams.size(); i++) {
+            // the duration of live streams is negative
+            final long duration = Math.max(streams.get(i).getDuration(), 0);
+            if (i < currentIndex) {
+                before += duration;
+            }
+            total += duration;
+        }
 
         final long queueProgress = before + currentProgress / 1000L;
         final String totalDuration = Localization.getDurationString(total);
@@ -518,6 +567,10 @@ public final class PlayQueueActivity extends AppCompatActivity
 
     @Override
     public void onQueueUpdate(@Nullable final PlayQueue queue) {
+        if (queueControlBinding.playQueue.getAdapter() instanceof PlayQueueAdapter) {
+            // otherwise it would listen to the queue and keep this activity in memory forever
+            ((PlayQueueAdapter) queueControlBinding.playQueue.getAdapter()).dispose();
+        }
         if (queue == null) {
             queueControlBinding.playQueue.setAdapter(null);
         } else {
@@ -561,8 +614,12 @@ public final class PlayQueueActivity extends AppCompatActivity
         // this will make sure progressCurrentTime has the same width as progressEndTime
         final ViewGroup.LayoutParams currentTimeParams =
                 queueControlBinding.currentTime.getLayoutParams();
-        currentTimeParams.width = queueControlBinding.endTime.getWidth();
-        queueControlBinding.currentTime.setLayoutParams(currentTimeParams);
+        if (currentTimeParams.width != queueControlBinding.endTime.getWidth()
+                && queueControlBinding.endTime.getWidth() > 0) {
+            // don't lay out the whole screen every second for nothing
+            currentTimeParams.width = queueControlBinding.endTime.getWidth();
+            queueControlBinding.currentTime.setLayoutParams(currentTimeParams);
+        }
         updateQueueTime(currentProgress);
     }
 

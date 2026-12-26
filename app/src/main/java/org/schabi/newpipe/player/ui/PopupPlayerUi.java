@@ -42,6 +42,8 @@ import org.schabi.newpipe.player.gesture.PopupPlayerGestureListener;
 import org.schabi.newpipe.player.helper.PlayerHelper;
 import org.schabi.newpipe.util.DeviceUtils;
 
+import java.util.List;
+
 public final class PopupPlayerUi extends VideoPlayerUi {
     private static final String TAG = PopupPlayerUi.class.getSimpleName();
 
@@ -168,7 +170,6 @@ public final class PopupPlayerUi extends VideoPlayerUi {
         binding.getRoot().findViewById(R.id.metadataView).setVisibility(View.GONE);
         binding.queueButton.setVisibility(View.GONE);
         binding.segmentsButton.setVisibility(View.GONE);
-        binding.moreOptionsButton.setVisibility(View.GONE);
         binding.topControls.setOrientation(LinearLayout.HORIZONTAL);
         binding.primaryControls.getLayoutParams().width = WRAP_CONTENT;
         binding.secondaryControls.setAlpha(1.0f);
@@ -196,6 +197,11 @@ public final class PopupPlayerUi extends VideoPlayerUi {
                 resources.getDimensionPixelSize(R.dimen.player_popup_controls_padding),
                 resources.getDimensionPixelSize(R.dimen.player_popup_buttons_padding)
         );
+        // there is no space for backgrounds in the small popup window
+        for (final View option : List.of(binding.qualityTextView, binding.audioTrackTextView,
+                binding.playbackSpeed, binding.captionTextView)) {
+            option.setBackground(null);
+        }
     }
 
     @Override

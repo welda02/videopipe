@@ -334,7 +334,7 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
     }
 
     private void makeSpaceForFloatingBar(final Fragment fragment, final View view) {
-        if (!mainTabsPositionBottom || tabsManager.getTabs().size() < 2) {
+        if (binding == null || !mainTabsPositionBottom || tabsManager.getTabs().size() < 2) {
             return;
         }
         for (Fragment f = fragment; f != null && f != this; f = f.getParentFragment()) {
@@ -346,15 +346,7 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         final int inset = getResources().getDimensionPixelSize(R.dimen.floating_nav_inset);
         final RecyclerView list = view.findViewById(R.id.items_list);
         if (list != null) {
-            list.setClipToPadding(false);
-            list.setPadding(list.getPaddingLeft(), list.getPaddingTop(),
-                    list.getPaddingRight(), list.getPaddingBottom() + inset);
-            // not a RecyclerView.OnScrollListener, since lists clear them while loading
-            list.setOnScrollChangeListener((v, x, y, oldX, oldY) -> {
-                if (binding != null) {
-                    binding.floatingNavBar.onContentScrolled(y - oldY);
-                }
-            });
+            binding.floatingNavBar.followContent(list);
         }
         final View newItemsButton = view.findViewById(R.id.new_items_loaded_button);
         if (newItemsButton != null) {

@@ -17,6 +17,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityManager
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -25,9 +26,12 @@ import androidx.annotation.DrawableRes
 import androidx.core.content.getSystemService
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
+import androidx.core.widget.NestedScrollView
 import androidx.dynamicanimation.animation.FloatValueHolder
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
+import androidx.viewpager.widget.ViewPager
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import org.schabi.newpipe.R
@@ -169,6 +173,59 @@ class FloatingNavBar @JvmOverloads constructor(
     fun show() {
         scrolledDistance = 0
         hideSpring.springTo(0f)
+    }
+
+    /** Let the bar and a pager follow each other, for the simple case where nothing else does. */
+    fun setupWithPager(pager: ViewPager, onReselected: Runnable) {
+        var ignorePageScroll = false
+        pager.addOnPageChangeListener(object : ViewPager.SimpleOnPageChangeListener() {
+            override fun onPageScrolled(position: Int, offset: Float, pixels: Int) {
+                if (!ignorePageScroll) {
+                    this@FloatingNavBar.onPageScrolled(position, offset)
+                }
+            }
+
+            override fun onPageSelected(position: Int) = this@FloatingNavBar.onPageSelected(position)
+
+            override fun onPageScrollStateChanged(state: Int) {
+                // the indicator moves on its own after a tap until the user swipes the pages
+                if (state != ViewPager.SCROLL_STATE_SETTLING) {
+                    ignorePageScroll = false
+                }
+            }
+        })
+        listener = object : Listener {
+            override fun onItemSelected(position: Int) {
+                ignorePageScroll = true
+                pager.setCurrentItem(position, true)
+            }
+
+            override fun onItemReselected(position: Int) = onReselected.run()
+        }
+    }
+
+    /**
+     * Let the end of the content be scrolled out from under the bar, and hide the bar while
+     * scrolling down.
+     */
+    fun followContent(content: ViewGroup) {
+        content.clipToPadding = false
+        content.updatePadding(
+            bottom = content.paddingBottom +
+                resources.getDimensionPixelSize(R.dimen.floating_nav_inset)
+        )
+        when (content) {
+            // not a RecyclerView.OnScrollListener, since lists clear them while loading
+            is NestedScrollView -> content.setOnScrollChangeListener(
+                NestedScrollView.OnScrollChangeListener { _, _, y, _, oldY ->
+                    onContentScrolled(y - oldY)
+                }
+            )
+
+            else -> content.setOnScrollChangeListener { _, _, y, _, oldY ->
+                onContentScrolled(y - oldY)
+            }
+        }
     }
 
     private fun select(position: Int) {

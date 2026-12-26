@@ -118,6 +118,8 @@ import org.schabi.newpipe.player.ui.MainPlayerUi;
 import org.schabi.newpipe.player.ui.PlayerUi;
 import org.schabi.newpipe.player.ui.PlayerUiList;
 import org.schabi.newpipe.player.ui.PopupPlayerUi;
+import org.schabi.newpipe.player.sponsorblock.SponsorBlockController;
+import org.schabi.newpipe.player.sponsorblock.SponsorSegment;
 import org.schabi.newpipe.player.ui.VideoPlayerUi;
 import org.schabi.newpipe.util.DependentPreferenceHelper;
 import org.schabi.newpipe.util.ExtractorHelper;
@@ -246,6 +248,9 @@ public final class Player implements PlaybackListener, Listener {
     @SuppressWarnings({"MemberName", "java:S116"}) // keep the unusual member name
     private final PlayerUiList UIs;
 
+    @NonNull
+    private final SponsorBlockController sponsorBlock;
+
     private BroadcastReceiver broadcastReceiver;
     private IntentFilter intentFilter;
     @Nullable
@@ -317,6 +322,8 @@ public final class Player implements PlaybackListener, Listener {
         // reaches the initialization step. Make sure the media session ui is before the
         // notification ui in the UIs list, since the notification depends on the media session in
         // PlayerUi#initPlayer(), and UIs.call() guarantees UI order is preserved.
+        sponsorBlock = new SponsorBlockController(this);
+
         UIs = new PlayerUiList(
                 new MediaSessionPlayerUi(this, mediaSession, sessionConnector),
                 new NotificationPlayerUi(this)
@@ -709,6 +716,7 @@ public final class Player implements PlaybackListener, Listener {
         databaseUpdateDisposable.clear();
         progressUpdateDisposable.set(null);
         streamItemDisposable.clear();
+        sponsorBlock.clear();
 
         UIs.destroyAll(Object.class); // destroy every UI: obviously every UI extends Object
     }
@@ -1010,7 +1018,16 @@ public final class Player implements PlaybackListener, Listener {
         if (isPrepared) {
             UIs.call(ui -> ui.onUpdateProgress(currentProgress, duration, bufferPercent));
             notifyProgressUpdateToListeners(currentProgress, duration, bufferPercent);
+            sponsorBlock.onProgress(currentProgress, duration);
         }
+    }
+
+    /**
+     * @return the parts of the current stream that are being skipped, sorted by their beginning
+     */
+    @NonNull
+    public List<SponsorSegment> getSponsorSegments() {
+        return sponsorBlock.getSegments();
     }
 
     public void startProgressLoop() {
@@ -1103,6 +1120,7 @@ public final class Player implements PlaybackListener, Listener {
                 break;
             case com.google.android.exoplayer2.Player.STATE_ENDED: // 4
                 changeState(STATE_COMPLETED);
+                sponsorBlock.onRestarted(); // it can be played again
                 saveStreamProgressStateCompleted();
                 isPrepared = false;
                 break;
@@ -1454,6 +1472,10 @@ public final class Player implements PlaybackListener, Listener {
 
         // Refresh the playback if there is a transition to the next video
         final int newIndex = newPosition.mediaItemIndex;
+        if (discontinuityReason == DISCONTINUITY_REASON_AUTO_TRANSITION
+                && newIndex == playQueue.getIndex()) {
+            sponsorBlock.onRestarted(); // the video is being repeated
+        }
         switch (discontinuityReason) {
             case DISCONTINUITY_REASON_AUTO_TRANSITION:
             case DISCONTINUITY_REASON_REMOVE:
@@ -1925,6 +1947,7 @@ public final class Player implements PlaybackListener, Listener {
 
         loadCurrentThumbnail(info.getThumbnails());
         registerStreamViewed();
+        sponsorBlock.onMetadataChanged(info);
 
         notifyMetadataUpdateToListeners();
         notifyAudioTrackUpdateToListeners();
