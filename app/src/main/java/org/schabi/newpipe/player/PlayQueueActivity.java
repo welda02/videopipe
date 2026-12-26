@@ -128,7 +128,12 @@ public final class PlayQueueActivity extends AppCompatActivity
     // Allow to setup visibility of menuItems
     @Override
     public boolean onPrepareOptionsMenu(final Menu m) {
-        if (player != null) {
+        if (player == null) {
+            // all the other actions need the player
+            for (int i = 0; i < m.size(); i++) {
+                m.getItem(i).setVisible(m.getItem(i).getItemId() == R.id.action_settings);
+            }
+        } else {
             menu.findItem(R.id.action_switch_popup)
                     .setVisible(!player.popupPlayerSelected());
             menu.findItem(R.id.action_switch_background)
@@ -246,12 +251,14 @@ public final class PlayQueueActivity extends AppCompatActivity
 
                 if (player == null || player.getPlayQueue() == null || player.exoPlayerIsNull()) {
                     unbind();
+                    showEmptyState();
                 } else {
                     onQueueUpdate(player.getPlayQueue());
                     buildComponents();
                     if (player != null) {
                         player.setActivityListener(PlayQueueActivity.this);
                     }
+                    invalidateOptionsMenu();
                 }
             }
         };
@@ -260,6 +267,21 @@ public final class PlayQueueActivity extends AppCompatActivity
     ////////////////////////////////////////////////////////////////////////////
     // Component Building
     ////////////////////////////////////////////////////////////////////////////
+
+    /**
+     * Nothing is playing, so explain how to get a queue instead of showing useless controls.
+     */
+    private void showEmptyState() {
+        final ViewGroup root = (ViewGroup) queueControlBinding.getRoot();
+        for (int i = 0; i < root.getChildCount(); i++) {
+            final View child = root.getChildAt(i);
+            if (child != queueControlBinding.appbar) {
+                child.setVisibility(View.GONE);
+            }
+        }
+        queueControlBinding.emptyState.getRoot().setVisibility(View.VISIBLE);
+        invalidateOptionsMenu();
+    }
 
     private void buildComponents() {
         buildQueue();

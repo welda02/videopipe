@@ -38,6 +38,7 @@ class FeedLoadManager(private val context: Context) {
 
     private val subscriptionManager = SubscriptionManager(context)
     private val feedDatabaseManager = FeedDatabaseManager(context)
+    private val feedChecker by lazy { FeedChecker(context, feedDatabaseManager) }
 
     private val notificationUpdater = PublishProcessor.create<String>()
     private val currentProgress = AtomicInteger(-1)
@@ -116,9 +117,24 @@ class FeedLoadManager(private val context: Context) {
             // Randomize user subscription ordering to attempt to resist fingerprinting
             .flatMap { Flowable.fromIterable(it.shuffled()) }
             .takeWhile { !cancelSignal.get() }
-            .doOnNext { subscriptionEntity ->
+            // First see which channels have something new, this is quick and most of them don't
+            .parallel(PARALLEL_CHECKS, PARALLEL_CHECKS)
+            .runOn(Schedulers.io(), PARALLEL_CHECKS)
+            .map { subscriptionEntity ->
+                val check = if (useFeedExtractor || cancelSignal.get()) {
+                    FeedChecker.Result(false, null)
+                } else {
+                    feedChecker.check(subscriptionEntity)
+                }
+                Pair(subscriptionEntity, check)
+            }
+            .sequential()
+            .takeWhile { !cancelSignal.get() }
+            .doOnNext { (subscriptionEntity, check) ->
                 // throttle YouTube extractions once every BATCH_SIZE to avoid being rate limited
-                if (subscriptionEntity.serviceId == ServiceList.YouTube.serviceId) {
+                if (!check.isUnchanged &&
+                    subscriptionEntity.serviceId == ServiceList.YouTube.serviceId
+                ) {
                     val previousCount = youtubeExtractionCount.getAndIncrement()
                     if (previousCount != 0 && previousCount % BATCH_SIZE == 0) {
                         Thread.sleep(DELAY_BETWEEN_BATCHES_MILLIS.random())
@@ -128,8 +144,17 @@ class FeedLoadManager(private val context: Context) {
             .parallel(PARALLEL_EXTRACTIONS, PARALLEL_EXTRACTIONS * 2)
             .runOn(Schedulers.io(), PARALLEL_EXTRACTIONS * 2)
             .filter { !cancelSignal.get() }
-            .map { subscriptionEntity ->
-                loadStreams(subscriptionEntity, useFeedExtractor, defaultSharedPreferences)
+            .map { (subscriptionEntity, check) ->
+                if (check.isUnchanged) {
+                    Notification.createOnNext(FeedUpdateInfo(subscriptionEntity))
+                } else {
+                    loadStreams(
+                        subscriptionEntity,
+                        useFeedExtractor,
+                        defaultSharedPreferences,
+                        check.signature
+                    )
+                }
             }
             .sequential()
             .observeOn(AndroidSchedulers.mainThread())
@@ -158,7 +183,8 @@ class FeedLoadManager(private val context: Context) {
     private fun loadStreams(
         subscriptionEntity: SubscriptionEntity,
         useFeedExtractor: Boolean,
-        defaultSharedPreferences: SharedPreferences
+        defaultSharedPreferences: SharedPreferences,
+        signature: String?
     ): Notification<FeedUpdateInfo> {
         var error: Throwable? = null
         val storeOriginalErrorAndRethrow = { e: Throwable ->
@@ -242,7 +268,8 @@ class FeedLoadManager(private val context: Context) {
                     subscriptionEntity,
                     originalInfo!!,
                     streams!!,
-                    errors
+                    errors,
+                    signature
                 )
             )
         } catch (e: Throwable) {
@@ -297,6 +324,10 @@ class FeedLoadManager(private val context: Context) {
                                 val info = notification.value!!
 
                                 notification.value!!.newStreams = filterNewStreams(info.streams)
+                                if (info.isUnchanged) {
+                                    feedDatabaseManager.markAsUpdated(info.uid)
+                                    continue
+                                }
 
                                 feedDatabaseManager.upsertAll(info.uid, info.streams)
                                 subscriptionManager.updateFromInfo(info)
@@ -312,6 +343,8 @@ class FeedLoadManager(private val context: Context) {
                                         }
                                     )
                                     feedDatabaseManager.markAsOutdated(info.uid)
+                                } else {
+                                    info.signature?.let { feedChecker.remember(info.uid, it) }
                                 }
                             }
 
@@ -349,6 +382,11 @@ class FeedLoadManager(private val context: Context) {
          * Constant used to check for updates of subscriptions with [NotificationMode.ENABLED].
          */
         const val GROUP_NOTIFICATION_ENABLED = -2L
+
+        /**
+         * How many channels to check for something new in parallel, see [FeedChecker].
+         */
+        private const val PARALLEL_CHECKS = 8
 
         /**
          * How many extractions will be running in parallel.

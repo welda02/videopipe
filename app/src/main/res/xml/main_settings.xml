@@ -53,6 +53,13 @@
         android:title="@string/settings_category_backup_restore_title"
         app:iconSpaceReserved="false" />
 
+    <Preference
+        android:icon="@drawable/ic_bug_report"
+        android:key="@string/report_problem_key"
+        android:summary="@string/report_problem_summary"
+        android:title="@string/report_problem_title"
+        app:iconSpaceReserved="false" />
+
     <PreferenceScreen
         android:fragment="org.schabi.newpipe.settings.DebugSettingsFragment"
         android:icon="@drawable/ic_bug_report"

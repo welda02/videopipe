@@ -36,10 +36,11 @@ jobs:
           fi
           export VIDEOPIPE_KEYSTORE="$RUNNER_TEMP/videopipe.p12"
           .github/decode-keystore.sh "$VIDEOPIPE_KEYSTORE"
-          ./gradlew assembleRelease -DskipFormatKtlint --stacktrace
+          # the number tells the releases apart, e.g. in bug reports
+          ./gradlew assembleRelease -DskipFormatKtlint -DversionNameSuffix="-$GITHUB_RUN_NUMBER" --stacktrace
           version="$(jq -r '.elements[0].versionName' app/build/outputs/apk/release/output-metadata.json)"
-          mv app/build/outputs/apk/release/*.apk "VideoPipe-$version-$GITHUB_RUN_NUMBER.apk"
-          echo "tag=v$version-videopipe.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          mv app/build/outputs/apk/release/*.apk "VideoPipe-$version.apk"
+          echo "tag=v${version%-*}-videopipe.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
 
       - name: Publish release
         if: steps.apk.outputs.tag != '' && github.ref == 'refs/heads/main'

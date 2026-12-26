@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 
 import org.schabi.newpipe.MainActivity;
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.error.IssueReport;
 import org.schabi.newpipe.util.ReleaseVersionUtil;
 
 public class MainSettingsFragment extends BasePreferenceFragment {
@@ -29,6 +30,11 @@ public class MainSettingsFragment extends BasePreferenceFragment {
 
             defaultPreferences.edit().putBoolean(getString(R.string.update_app_key), false).apply();
         }
+
+        requirePreference(R.string.report_problem_key).setOnPreferenceClickListener(preference -> {
+            IssueReport.open(requireContext());
+            return true;
+        });
 
         // Hide debug preferences in RELEASE build variant
         if (!DEBUG) {

@@ -44,4 +44,17 @@
     <string name="rts_title">RTS live</string>
     <string name="rts_only_in_switzerland">The RTS only offers this channel in Switzerland and without a VPN</string>
     <string name="rts_error">This channel could not be played</string>
+    <string name="play_queue_short">Queue (%1$s)</string>
+    <string name="play_queue_show">Show queue</string>
+    <string name="play_queue_empty_title">The queue is empty</string>
+    <string name="play_queue_empty_text">Start a video, then long-press other ones and choose “Enqueue”. They will show up here, where you can reorder or remove them.</string>
+    <string name="feed_background_refresh_title">Refresh in the background</string>
+    <string name="feed_background_refresh_summary">Looks for new videos about every 2 hours, only on Wi-Fi, so that What\'s New is ready when you open it</string>
+    <string name="report_problem_title">Report a problem</string>
+    <string name="report_problem_summary">Opens a prefilled report on GitHub. Nothing is sent without you, but reports are public.</string>
+    <string name="report_problem_public">A page with the technical details of this error will open on GitHub (an account is needed). It may include the address of the video or what you searched for. Read it before sending it, as everyone will be able to see it.</string>
+    <string name="report_problem_continue">Continue</string>
+    <string name="report_problem_paste">The report is long, so it was copied: replace this text by pasting it here.</string>
+    <string name="report_problem_template">**What happens?**\n\n\n**What did you do before that?**\n\n\n---\nVideoPipe %1$s, Android %2$s, %3$s</string>
+    <string name="report_problem_comment">Your comment:</string>
 </resources>

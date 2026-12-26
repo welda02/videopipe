@@ -407,6 +407,15 @@
                             app:drawableTopCompat="@drawable/ic_playlist_add" />
 
                         <org.schabi.newpipe.views.NewPipeTextView
+                            android:id="@+id/detail_controls_queue"
+                            style="@style/DetailAction"
+                            android:contentDescription="@string/open_play_queue"
+                            android:visibility="gone"
+                            app:drawableTopCompat="@drawable/ic_list"
+                            tools:text="File (3)"
+                            tools:visibility="visible" />
+
+                        <org.schabi.newpipe.views.NewPipeTextView
                             android:id="@+id/detail_controls_background"
                             style="@style/DetailAction"
                             android:contentDescription="@string/play_audio"
@@ -571,15 +580,39 @@
             android:theme="@style/ContrastTintTheme"
             tools:ignore="RtlHardcoded">
 
-            <ImageButton
-                android:id="@+id/overlay_play_queue_button"
-                android:layout_width="40dp"
-                android:layout_height="match_parent"
-                android:background="?attr/selectableItemBackground"
-                android:contentDescription="@string/title_activity_play_queue"
-                android:scaleType="center"
-                android:src="@drawable/ic_list"
-                tools:ignore="RtlHardcoded" />
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent">
+
+                <ImageButton
+                    android:id="@+id/overlay_play_queue_button"
+                    android:layout_width="48dp"
+                    android:layout_height="match_parent"
+                    android:background="?attr/selectableItemBackground"
+                    android:contentDescription="@string/title_activity_play_queue"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_list" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:id="@+id/overlay_play_queue_count"
+                    android:layout_width="wrap_content"
+                    android:layout_height="16dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="9dp"
+                    android:layout_marginEnd="3dp"
+                    android:background="@drawable/count_badge_background"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:includeFontPadding="false"
+                    android:minWidth="16dp"
+                    android:paddingHorizontal="4dp"
+                    android:textColor="@color/subscribe_text_color"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    tools:text="3"
+                    tools:visibility="visible" />
+            </FrameLayout>
 
             <ImageButton
                 android:id="@+id/overlay_play_pause_button"

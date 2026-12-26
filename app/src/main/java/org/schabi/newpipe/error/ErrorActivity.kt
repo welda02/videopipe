@@ -57,9 +57,6 @@ class ErrorActivity : AppCompatActivity() {
             return "$name $osBase ${Build.VERSION.RELEASE} - ${Build.VERSION.SDK_INT}"
         }
 
-    private val errorEmailSubject: String
-        get() = "$ERROR_EMAIL_SUBJECT ${getString(R.string.app_name)} ${BuildConfig.VERSION_NAME}"
-
     // /////////////////////////////////////////////////////////////////////
     // Activity lifecycle
     // /////////////////////////////////////////////////////////////////////
@@ -87,16 +84,12 @@ class ErrorActivity : AppCompatActivity() {
         // print current time, as zoned ISO8601 timestamp
         currentTimeStamp = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
 
-        binding.errorReportEmailButton.setOnClickListener { _ ->
-            openPrivacyPolicyDialog(this, "EMAIL")
-        }
-
         binding.errorReportCopyButton.setOnClickListener { _ ->
             ShareUtils.copyToClipboard(this, buildMarkdown())
         }
 
         binding.errorReportGitHubButton.setOnClickListener { _ ->
-            openPrivacyPolicyDialog(this, "GITHUB")
+            reportOnGitHub()
         }
 
         // normal bugreport
@@ -133,27 +126,23 @@ class ErrorActivity : AppCompatActivity() {
         }
     }
 
-    private fun openPrivacyPolicyDialog(context: Context, action: String) {
-        AlertDialog.Builder(context)
-            .setIcon(android.R.drawable.ic_dialog_alert)
-            .setTitle(R.string.privacy_policy_title)
-            .setMessage(R.string.start_accept_privacy_policy)
-            .setCancelable(false)
-            .setNeutralButton(R.string.read_privacy_policy) { _, _ ->
-                ShareUtils.openUrlInApp(context, context.getString(R.string.privacy_policy_url))
-            }
-            .setPositiveButton(R.string.accept) { _, _ ->
-                if (action == "EMAIL") { // send on email
-                    val intent = Intent(Intent.ACTION_SENDTO)
-                        .setData("mailto:".toUri()) // only email apps should handle this
-                        .putExtra(Intent.EXTRA_SUBJECT, errorEmailSubject)
-                        .putExtra(Intent.EXTRA_TEXT, buildJson())
-                    ShareUtils.openIntentInApp(context, intent)
-                } else if (action == "GITHUB") { // open the VideoPipe issue page on GitHub
-                    ShareUtils.openUrlInApp(this, ERROR_GITHUB_ISSUE_URL)
+    private fun reportOnGitHub() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.report_problem_title)
+            .setMessage(R.string.report_problem_public)
+            .setPositiveButton(R.string.report_problem_continue) { _, _ ->
+                val report = buildMarkdown()
+                if (IssueReport.isTooLong(report)) {
+                    ShareUtils.copyToClipboard(this, report)
                 }
+                val summary = errorInfo.stackTraces.firstOrNull()?.lineSequence()?.firstOrNull()
+                IssueReport.openForError(
+                    this,
+                    "[${errorInfo.userAction.message}] ${summary.orEmpty().take(MAX_TITLE_LENGTH)}",
+                    report
+                )
             }
-            .setNegativeButton(R.string.decline, null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
@@ -273,8 +262,6 @@ class ErrorActivity : AppCompatActivity() {
         // BUNDLE TAGS
         const val ERROR_INFO = "error_info"
 
-        private const val ERROR_EMAIL_SUBJECT = "Exception in "
-
-        private const val ERROR_GITHUB_ISSUE_URL = "https://github.com/welda02/videopipe/issues"
+        private const val MAX_TITLE_LENGTH = 100
     }
 }

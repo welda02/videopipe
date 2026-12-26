@@ -36,7 +36,6 @@
             android:maxLines="1"
             android:padding="10dp"
             android:text="@string/feed_create_new_group_button_title"
-            android:textAllCaps="true"
             android:textColor="?attr/colorAccent"
             android:textSize="14sp"
             android:textStyle="bold" />

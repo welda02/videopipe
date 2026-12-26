@@ -146,6 +146,47 @@ abstract class FeedDAO {
     )
     abstract fun unlinkOldLivestreams(subscriptionId: Long)
 
+    @Query(
+        """
+        SELECT s.url FROM streams s
+
+        INNER JOIN feed f
+        ON s.uid = f.stream_id
+
+        WHERE f.subscription_id = :subscriptionId
+        """
+    )
+    abstract fun getStreamUrls(subscriptionId: Long): List<String>
+
+    /**
+     * @return whether the subscription was never (successfully) loaded, or if it had a stream which
+     * was live or had yet to start then, as such a stream has changed even if nothing was uploaded
+     */
+    @Query(
+        """
+        SELECT NOT EXISTS (
+            SELECT 1 FROM feed_last_updated lu
+            WHERE lu.subscription_id = :subscriptionId AND lu.last_updated IS NOT NULL
+        ) OR EXISTS (
+            SELECT 1 FROM streams s
+
+            INNER JOIN feed f
+            ON s.uid = f.stream_id
+
+            INNER JOIN feed_last_updated lu
+            ON lu.subscription_id = f.subscription_id
+
+            WHERE f.subscription_id = :subscriptionId
+            AND (
+                s.stream_type = 'LIVE_STREAM'
+                OR s.stream_type = 'AUDIO_LIVE_STREAM'
+                OR s.upload_date > lu.last_updated
+            )
+        )
+        """
+    )
+    abstract fun needsFullUpdate(subscriptionId: Long): Boolean
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract fun insert(feedEntity: FeedEntity)
 

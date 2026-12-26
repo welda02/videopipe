@@ -43,4 +43,17 @@
     <string name="rts_title">RTS en direct</string>
     <string name="rts_only_in_switzerland">La RTS ne propose cette chaîne qu’en Suisse et sans VPN</string>
     <string name="rts_error">Impossible de lire cette chaîne</string>
+    <string name="play_queue_short">File (%1$s)</string>
+    <string name="play_queue_show">Voir la file</string>
+    <string name="play_queue_empty_title">La file est vide</string>
+    <string name="play_queue_empty_text">Lancez une vidéo, puis faites un appui long sur d’autres vidéos et choisissez « Ajouter à la file d’attente ». Elles apparaîtront ici, où vous pourrez les réordonner ou les retirer.</string>
+    <string name="feed_background_refresh_title">Actualiser en arrière-plan</string>
+    <string name="feed_background_refresh_summary">Cherche les nouvelles vidéos toutes les 2 heures environ, seulement en Wi-Fi, pour que les nouveautés soient prêtes à l’ouverture</string>
+    <string name="report_problem_title">Signaler un problème</string>
+    <string name="report_problem_summary">Ouvre un rapport prérempli sur GitHub. Rien n’est envoyé sans vous, mais les rapports sont publics.</string>
+    <string name="report_problem_public">Une page contenant les détails techniques de cette erreur va s’ouvrir sur GitHub (un compte est nécessaire). Elle peut contenir l’adresse de la vidéo ou votre recherche. Relisez-la avant de l’envoyer : tout le monde pourra la voir.</string>
+    <string name="report_problem_continue">Continuer</string>
+    <string name="report_problem_paste">Le rapport est long, il a donc été copié : remplacez ce texte en le collant ici.</string>
+    <string name="report_problem_template">**Que se passe-t-il ?**\n\n\n**Que faisiez-vous juste avant ?**\n\n\n---\nVideoPipe %1$s, Android %2$s, %3$s</string>
+    <string name="report_problem_comment">Votre commentaire :</string>
 </resources>

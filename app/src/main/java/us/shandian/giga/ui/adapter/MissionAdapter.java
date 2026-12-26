@@ -25,7 +25,6 @@ import android.annotation.SuppressLint;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -604,7 +603,7 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
                 applyChanges();
                 mHandler.removeCallbacksAndMessages(DELETE);
             });
-            mSnackbar.setActionTextColor(Color.YELLOW);
+            mSnackbar.setActionTextColor(ContextCompat.getColor(mContext, R.color.player_accent));
             mSnackbar.show();
 
             HandlerCompat.postDelayed(mHandler, this::deleteFinishedDownloads, DELETE, 5000);
@@ -873,6 +872,7 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
 
             progress = new ProgressDrawable();
             itemView.findViewById(R.id.item_bkg).setBackground(progress);
+            itemView.findViewById(R.id.item_bkg).setClipToOutline(true);
 
             status = itemView.findViewById(R.id.item_status);
             name = itemView.findViewById(R.id.item_name);

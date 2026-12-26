@@ -20,6 +20,7 @@ public class PlayQueueItemHolder extends RecyclerView.ViewHolder {
 
     public final ImageView itemThumbnailView;
     final ImageView itemHandle;
+    final View itemMore;
 
     public final View itemRoot;
 
@@ -30,6 +31,7 @@ public class PlayQueueItemHolder extends RecyclerView.ViewHolder {
         itemDurationView = v.findViewById(R.id.itemDurationView);
         itemAdditionalDetailsView = v.findViewById(R.id.itemAdditionalDetails);
         itemThumbnailView = v.findViewById(R.id.itemThumbnailView);
+        itemMore = v.findViewById(R.id.itemMore);
         itemHandle = v.findViewById(R.id.itemHandle);
     }
 }

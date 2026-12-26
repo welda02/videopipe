@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.util.Log;
 import android.widget.Toast;
@@ -16,6 +18,7 @@ import androidx.preference.Preference;
 import org.schabi.newpipe.DownloaderImpl;
 import org.schabi.newpipe.R;
 import org.schabi.newpipe.extractor.NewPipe;
+import org.schabi.newpipe.local.feed.service.FeedRefreshWorker;
 import org.schabi.newpipe.player.helper.PlayerHelper;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.image.ImageStrategy;
@@ -36,6 +39,13 @@ public class ContentSettingsFragment extends BasePreferenceFragment {
 
         setupAppLanguagePreferences();
         setupImageQualityPref();
+        requirePreference(R.string.feed_background_refresh_key).setOnPreferenceChangeListener(
+                (preference, newValue) -> {
+                    // the new value is only stored after this
+                    new Handler(Looper.getMainLooper()).post(() ->
+                            FeedRefreshWorker.initialize(preference.getContext()));
+                    return true;
+                });
     }
 
     private void setupAppLanguagePreferences() {

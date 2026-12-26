@@ -25,13 +25,17 @@ data class FeedUpdateInfo(
     val description: String?,
     val subscriberCount: Long?,
     val streams: List<StreamInfoItem>,
-    val errors: List<Throwable>
+    val errors: List<Throwable>,
+    // whether nothing was loaded since the channel has nothing new, see FeedChecker
+    val isUnchanged: Boolean = false,
+    val signature: String? = null
 ) {
     constructor(
         subscription: SubscriptionEntity,
         info: Info,
         streams: List<StreamInfoItem>,
-        errors: List<Throwable>
+        errors: List<Throwable>,
+        signature: String? = null
     ) : this(
         uid = subscription.uid,
         notificationMode = subscription.notificationMode,
@@ -46,7 +50,25 @@ data class FeedUpdateInfo(
         description = (info as? ChannelInfo)?.description,
         subscriberCount = (info as? ChannelInfo)?.subscriberCount,
         streams = streams,
-        errors = errors
+        errors = errors,
+        signature = signature
+    )
+
+    /**
+     * For a subscription whose channel has nothing new.
+     */
+    constructor(subscription: SubscriptionEntity) : this(
+        uid = subscription.uid,
+        notificationMode = subscription.notificationMode,
+        name = subscription.name.orEmpty(),
+        avatarUrl = subscription.avatarUrl,
+        url = subscription.url.orEmpty(),
+        serviceId = subscription.serviceId,
+        description = null,
+        subscriberCount = null,
+        streams = emptyList(),
+        errors = emptyList(),
+        isUnchanged = true
     )
 
     /**

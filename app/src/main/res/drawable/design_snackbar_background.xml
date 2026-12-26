@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Replaces the square background of the messages at the bottom, defined by the Material library -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="12dp"
+    android:insetRight="12dp"
+    android:insetBottom="12dp">
+    <shape>
+        <solid android:color="#3D3D3A" />
+        <corners android:radius="16dp" />
+    </shape>
+</inset>

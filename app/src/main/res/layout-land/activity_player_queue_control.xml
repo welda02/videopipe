@@ -329,4 +329,12 @@
             android:textColor="?attr/colorAccent"
             android:visibility="gone" />
     </LinearLayout>
+    <include
+        android:id="@+id/empty_state"
+        layout="@layout/play_queue_empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/appbar"
+        android:visibility="gone" />
+
 </RelativeLayout>

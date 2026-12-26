@@ -1,6 +1,7 @@
 package org.schabi.newpipe.util;
 
 import static android.text.TextUtils.isEmpty;
+import com.google.android.material.snackbar.Snackbar;
 import android.text.TextUtils;
 import static org.schabi.newpipe.util.ListHelper.getUrlAndNonTorrentStreams;
 
@@ -15,6 +16,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -178,7 +180,7 @@ public final class NavigationHelper {
             return;
         }
 
-        Toast.makeText(context, R.string.enqueued, Toast.LENGTH_SHORT).show();
+        showEnqueued(context, queue, R.string.enqueued);
 
         // when enqueueing `resumePlayback` is always `false` since:
         // - if there is a video already playing, the value of `resumePlayback` just doesn't make
@@ -204,6 +206,32 @@ public final class NavigationHelper {
         enqueueOnPlayer(context, queue, playerType);
     }
 
+    /**
+     * Tell that something was enqueued, and offer to open the queue if possible.
+     *
+     * @param context the context of the activity the user is in, if any
+     * @param added   what is being enqueued
+     * @param message the text to show
+     */
+    private static void showEnqueued(final Context context,
+                                     final PlayQueue added,
+                                     @StringRes final int message) {
+        if (!(context instanceof MainActivity)) {
+            // e.g. the activity that handles shared links closes right away
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // the player adds the videos later
+        final int size = PlayerHolder.getInstance().getQueueSize() + added.size();
+        final String text = context.getString(message) + Localization.DOT_SEPARATOR
+                + context.getResources().getQuantityString(R.plurals.videos, size, size);
+        Snackbar.make(((MainActivity) context).findViewById(android.R.id.content), text,
+                        Snackbar.LENGTH_LONG)
+                .setAction(R.string.play_queue_show, v -> openPlayQueue(context))
+                .show();
+    }
+
     /* ENQUEUE NEXT */
     public static void enqueueNextOnPlayer(final Context context, final PlayQueue queue) {
         PlayerType playerType = PlayerHolder.getInstance().getType();
@@ -211,7 +239,7 @@ public final class NavigationHelper {
             Log.e(TAG, "Enqueueing next but no player is open; defaulting to background player");
             playerType = PlayerType.AUDIO;
         }
-        Toast.makeText(context, R.string.enqueued_next, Toast.LENGTH_SHORT).show();
+        showEnqueued(context, queue, R.string.enqueued_next);
         final Intent intent = getPlayerEnqueueNextIntent(context, PlayerService.class, queue)
                 .putExtra(Player.PLAYER_TYPE, playerType);
         ContextCompat.startForegroundService(context, intent);

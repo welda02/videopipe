@@ -78,6 +78,7 @@ import org.schabi.newpipe.fragments.detail.VideoDetailFragment;
 import org.schabi.newpipe.fragments.list.comments.CommentRepliesFragment;
 import org.schabi.newpipe.fragments.list.search.SearchFragment;
 import org.schabi.newpipe.local.feed.notifications.NotificationWorker;
+import org.schabi.newpipe.local.feed.service.FeedRefreshWorker;
 import org.schabi.newpipe.player.Player;
 import org.schabi.newpipe.player.event.OnKeyDownListener;
 import org.schabi.newpipe.player.helper.PlayerHolder;
@@ -130,6 +131,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int ITEM_ID_DOWNLOADS = -4;
     private static final int ITEM_ID_HISTORY = -5;
     private static final int ITEM_ID_RTS = -6;
+    private static final int ITEM_ID_QUEUE = -7;
     private static final int ITEM_ID_SETTINGS = 0;
     private static final int ITEM_ID_DONATION = 1;
     private static final int ITEM_ID_ABOUT = 2;
@@ -199,6 +201,7 @@ public class MainActivity extends AppCompatActivity {
             // if this is enabled by the user.
             NotificationWorker.initialize(this);
         }
+        FeedRefreshWorker.initialize(this);
         if (!UpdateSettingsFragment.wasUserAskedForConsent(this)
                 && !App.getInstance().isFirstRun()
                 && ReleaseVersionUtil.INSTANCE.isReleaseApk()) {
@@ -254,6 +257,16 @@ public class MainActivity extends AppCompatActivity {
             private int lastService;
 
             @Override
+            public void onDrawerStateChanged(final int newState) {
+                // the queue may have changed since the menu was built
+                final MenuItem queueItem =
+                        drawerLayoutBinding.navigation.getMenu().findItem(ITEM_ID_QUEUE);
+                if (queueItem != null && newState != DrawerLayout.STATE_IDLE) {
+                    queueItem.setTitle(getPlayQueueTitle());
+                }
+            }
+
+            @Override
             public void onDrawerOpened(final View drawerView) {
                 lastService = ServiceHelper.getSelectedServiceId(MainActivity.this);
             }
@@ -296,6 +309,8 @@ public class MainActivity extends AppCompatActivity {
             menu.add(R.id.menu_tabs_group, ITEM_ID_BOOKMARKS, ORDER, R.string.tab_bookmarks)
                     .setIcon(R.drawable.ic_bookmark);
         }
+        menu.add(R.id.menu_tabs_group, ITEM_ID_QUEUE, ORDER, getPlayQueueTitle())
+                .setIcon(R.drawable.ic_list);
         menu.add(R.id.menu_tabs_group, ITEM_ID_DOWNLOADS, ORDER, R.string.downloads)
                 .setIcon(R.drawable.ic_file_download);
         if (!homeTabs.contains(Tab.Type.HISTORY.getTab()) && sharedPreferences.getBoolean(
@@ -334,6 +349,12 @@ public class MainActivity extends AppCompatActivity {
         drawerLayoutBinding.navigation.getMenu()
                 .add(R.id.menu_options_about_group, ITEM_ID_ABOUT, ORDER, R.string.tab_about)
                 .setIcon(R.drawable.ic_info_outline);
+    }
+
+    private String getPlayQueueTitle() {
+        final int size = PlayerHolder.getInstance().getQueueSize();
+        final String title = getString(R.string.title_activity_play_queue);
+        return size == 0 ? title : title + " (" + size + ")";
     }
 
     private boolean drawerItemSelected(final MenuItem item) {
@@ -382,6 +403,9 @@ public class MainActivity extends AppCompatActivity {
                 break;
             case ITEM_ID_BOOKMARKS:
                 NavigationHelper.openBookmarksFragment(getSupportFragmentManager());
+                break;
+            case ITEM_ID_QUEUE:
+                NavigationHelper.openPlayQueue(this);
                 break;
             case ITEM_ID_DOWNLOADS:
                 NavigationHelper.openDownloads(this);

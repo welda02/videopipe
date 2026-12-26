@@ -52,6 +52,12 @@ public class PlayQueueItemBuilder {
             return false;
         });
 
+        holder.itemMore.setOnClickListener(view -> {
+            if (onItemClickListener != null) {
+                onItemClickListener.held(item, view);
+            }
+        });
+
         holder.itemHandle.setOnTouchListener(getOnTouchListener(holder));
     }
 

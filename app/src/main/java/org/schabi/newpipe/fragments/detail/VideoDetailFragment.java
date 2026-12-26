@@ -540,6 +540,7 @@ public final class VideoDetailFragment
         binding.overlayCloseButton.setOnClickListener(v -> bottomSheetBehavior
                 .setState(BottomSheetBehavior.STATE_HIDDEN));
         binding.overlayPlayQueueButton.setOnClickListener(v -> openPlayQueue(requireContext()));
+        binding.detailControlsQueue.setOnClickListener(v -> openPlayQueue(requireContext()));
         binding.overlayPlayPauseButton.setOnClickListener(v -> {
             if (playerIsNotStopped()) {
                 player.playPause();
@@ -2511,6 +2512,15 @@ public final class VideoDetailFragment
             // binding is null when rotating the device...
             binding.overlayPlayQueueButton.setVisibility(
                     isPlayQueueEmpty ? View.GONE : View.VISIBLE);
+
+            // the only video of a queue is the one that is already shown
+            final int size = isPlayQueueEmpty ? 0 : player.getPlayQueue().size();
+            final int countVisibility = size > 1 ? View.VISIBLE : View.GONE;
+            final String count = size > 99 ? "99+" : String.valueOf(size);
+            binding.overlayPlayQueueCount.setVisibility(countVisibility);
+            binding.overlayPlayQueueCount.setText(count);
+            binding.detailControlsQueue.setVisibility(countVisibility);
+            binding.detailControlsQueue.setText(getString(R.string.play_queue_short, count));
         }
     }
 

@@ -1,7 +1,9 @@
 package us.shandian.giga.ui.common;
 
+import android.content.res.Resources;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
+import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PixelFormat;
@@ -15,6 +17,7 @@ import androidx.annotation.NonNull;
 
 public class ProgressDrawable extends Drawable {
     private static final int MARQUEE_INTERVAL = 150;
+    private static final int CORNER_RADIUS_DP = 14;
 
     private float mProgress;
     private int mBackgroundColor, mForegroundColor;
@@ -99,6 +102,13 @@ public class ProgressDrawable extends Drawable {
         }
 
         canvas.drawRect(0, 0, (int) (mProgress * width), height, paint);
+    }
+
+    @Override
+    public void getOutline(@NonNull Outline outline) {
+        // the view clips itself to these round corners
+        outline.setRoundRect(getBounds(),
+                CORNER_RADIUS_DP * Resources.getSystem().getDisplayMetrics().density);
     }
 
     @Override

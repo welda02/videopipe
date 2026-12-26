@@ -2,9 +2,9 @@ package us.shandian.giga.ui.common;
 
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
 import android.os.Handler;
 import android.view.View;
+import androidx.core.content.ContextCompat;
 
 import androidx.core.os.HandlerCompat;
 
@@ -103,7 +103,7 @@ public class Deleter {
 
         snackbar = Snackbar.make(mView, msg, Snackbar.LENGTH_INDEFINITE);
         snackbar.setAction(R.string.undo, s -> forget());
-        snackbar.setActionTextColor(Color.YELLOW);
+        snackbar.setActionTextColor(ContextCompat.getColor(mContext, R.color.player_accent));
         snackbar.show();
 
         HandlerCompat.postDelayed(mHandler, this::commit, COMMIT, TIMEOUT);

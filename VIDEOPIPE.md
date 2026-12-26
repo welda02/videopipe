@@ -29,6 +29,11 @@ signaler les bugs de VideoPipe et de ne pas lui proposer ce code : NewPipe refus
   la vidéo utilisent la même barre flottante que l'accueil.
 - File de lecture : position affichée, « Lire juste après », « Retirer les vidéos à venir »,
   annulation après une suppression, glissement dans les deux sens.
+  Elle s'ouvre depuis le menu latéral, le mini-lecteur, la page de la vidéo et après un ajout.
+- Nouveautés (`FeedChecker.kt`) : le petit flux public de chaque chaîne YouTube est lu d'abord, ses
+  pages ne sont chargées que s'il y a du nouveau, un direct ou une première à venir. Actualisation en
+  arrière-plan en option (`FeedRefreshWorker.kt`).
+- « Signaler un problème » ouvre un ticket GitHub prérempli (`IssueReport.kt`) ; rien ne part seul.
 - Nouvelle option « Le bouton retour contrôle la file de lecture » (Vidéo et audio).
 
 ## Branches

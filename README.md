@@ -57,6 +57,7 @@ plus pratique et le saut automatique des séquences sponsorisées.
 
 ### File de lecture
 
+- Accessible depuis le menu, le mini-lecteur et la page de la vidéo, avec le nombre de vidéos.
 - Position dans la file et durée totale affichées.
 - « Lire juste après » et « Retirer les vidéos à venir ».
 - Glisser une vidéo sur le côté pour la retirer, avec la possibilité d'annuler.
@@ -81,6 +82,8 @@ plus pratique et le saut automatique des séquences sponsorisées.
 
 **S'organiser**
 
+- Nouveautés vite actualisées : seules les chaînes qui ont publié quelque chose sont chargées en
+  entier. Actualisation en arrière-plan en option
 - Abonnements aux chaînes sans compte, réunis en groupes
 - Fil des nouvelles vidéos et notifications
 - Playlists locales et favoris
