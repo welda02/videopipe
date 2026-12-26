@@ -94,6 +94,12 @@
             android:label="@string/channel_tab_shorts" />
 
         <activity
+            android:name=".rts.RtsActivity"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/rts_title" />
+
+        <activity
             android:name=".settings.SettingsActivity"
             android:exported="false"
             android:label="@string/settings" />

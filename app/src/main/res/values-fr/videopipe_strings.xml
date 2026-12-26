@@ -40,4 +40,7 @@
     <string name="shorts_download">Télécharger</string>
     <string name="shorts_open_as_video">Page vidéo</string>
     <string name="shorts_error">Impossible de lire ce Short</string>
+    <string name="rts_title">RTS en direct</string>
+    <string name="rts_only_in_switzerland">La RTS ne propose cette chaîne qu’en Suisse et sans VPN</string>
+    <string name="rts_error">Impossible de lire cette chaîne</string>
 </resources>

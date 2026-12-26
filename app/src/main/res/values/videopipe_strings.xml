@@ -41,4 +41,7 @@
     <string name="shorts_download">Download</string>
     <string name="shorts_open_as_video">Video page</string>
     <string name="shorts_error">This Short could not be played</string>
+    <string name="rts_title">RTS live</string>
+    <string name="rts_only_in_switzerland">The RTS only offers this channel in Switzerland and without a VPN</string>
+    <string name="rts_error">This channel could not be played</string>
 </resources>

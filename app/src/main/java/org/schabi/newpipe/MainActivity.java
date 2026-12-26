@@ -84,6 +84,7 @@ import org.schabi.newpipe.player.helper.PlayerHolder;
 import org.schabi.newpipe.player.playqueue.PlayQueue;
 import org.schabi.newpipe.settings.UpdateSettingsFragment;
 import org.schabi.newpipe.settings.migration.MigrationManager;
+import org.schabi.newpipe.rts.RtsActivity;
 import org.schabi.newpipe.settings.tabs.Tab;
 import org.schabi.newpipe.settings.tabs.TabsManager;
 import org.schabi.newpipe.util.Constants;
@@ -128,6 +129,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int ITEM_ID_BOOKMARKS = -3;
     private static final int ITEM_ID_DOWNLOADS = -4;
     private static final int ITEM_ID_HISTORY = -5;
+    private static final int ITEM_ID_RTS = -6;
     private static final int ITEM_ID_SETTINGS = 0;
     private static final int ITEM_ID_DONATION = 1;
     private static final int ITEM_ID_ABOUT = 2;
@@ -337,7 +339,11 @@ public class MainActivity extends AppCompatActivity {
     private boolean drawerItemSelected(final MenuItem item) {
         final int groupId = item.getGroupId();
         if (groupId == R.id.menu_services_group) {
-            changeService(item);
+            if (item.getItemId() == ITEM_ID_RTS) {
+                RtsActivity.open(this);
+            } else {
+                changeService(item);
+            }
         } else if (groupId == R.id.menu_tabs_group) {
             tabSelected(item);
         } else if (groupId == R.id.menu_kiosks_group) {
@@ -476,6 +482,10 @@ public class MainActivity extends AppCompatActivity {
                 enhancePeertubeMenu(menuItem);
             }
         }
+        // not a service of the extractor, so it has its own screen
+        drawerLayoutBinding.navigation.getMenu()
+                .add(R.id.menu_services_group, ITEM_ID_RTS, ORDER, R.string.rts_title)
+                .setIcon(R.drawable.ic_live_tv);
         drawerLayoutBinding.navigation.getMenu()
                 .getItem(ServiceHelper.getSelectedServiceId(this))
                 .setChecked(true);

@@ -27,6 +27,12 @@ plus pratique et le saut automatique des séquences sponsorisées.
 - Commentaires, ajout à une playlist, téléchargement et partage à portée de pouce.
 - Peut être désactivé dans les paramètres « Vidéo et audio ».
 
+### RTS en direct
+
+- RTS 1, RTS 2, RTS Info et Couleur 3, depuis la liste des services du menu.
+- RTS 1, RTS 2 et RTS Info ne sont proposées par la RTS qu'en Suisse et sans VPN.
+- VideoPipe n'est pas lié à la RTS.
+
 ### SponsorBlock
 
 - Passe automatiquement les séquences sponsorisées des vidéos YouTube, signalées par d'autres

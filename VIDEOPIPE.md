@@ -20,6 +20,8 @@ signaler les bugs de VideoPipe et de ne pas lui proposer ce code : NewPipe refus
   panneau d'actions à l'appui long, tirer pour rafraîchir, progression dans le mini-lecteur.
 - Shorts (`shorts`) : écran vertical avec son propre lecteur, indépendant du lecteur principal.
 - Le menu latéral ne reprend pas ce qui est déjà dans la barre de l'accueil.
+- RTS (`rts`) : directs de la RTS dans un écran à part, car la liste des services est figée dans
+  NewPipeExtractor. Les flux viennent de `il.srgssr.ch`.
 - SponsorBlock (`player/sponsorblock`) : passe les séquences sponsorisées des vidéos YouTube et les
   colore sur la barre de lecture. Réglages dans « Vidéo et audio ». Seul le début du hachage de
   l'identifiant de la vidéo est envoyé à `sponsor.ajay.app`.
