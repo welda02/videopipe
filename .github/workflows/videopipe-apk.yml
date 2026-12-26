@@ -35,7 +35,7 @@ jobs:
             exit 0
           fi
           export VIDEOPIPE_KEYSTORE="$RUNNER_TEMP/videopipe.p12"
-          echo "$KEYSTORE_BASE64" | base64 -d > "$VIDEOPIPE_KEYSTORE"
+          .github/decode-keystore.sh "$VIDEOPIPE_KEYSTORE"
           ./gradlew assembleRelease -DskipFormatKtlint --stacktrace
           version="$(jq -r '.elements[0].versionName' app/build/outputs/apk/release/output-metadata.json)"
           mv app/build/outputs/apk/release/*.apk "VideoPipe-$version-$GITHUB_RUN_NUMBER.apk"
