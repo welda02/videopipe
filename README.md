@@ -20,6 +20,13 @@ plus pratique et le saut automatique des séquences sponsorisées.
 
 ## Les ajouts de VideoPipe
 
+### Shorts
+
+- Un écran à part, en pleine hauteur : on glisse vers le haut pour passer au Short suivant, puis aux
+  autres Shorts de la chaîne.
+- Commentaires, ajout à une playlist, téléchargement et partage à portée de pouce.
+- Peut être désactivé dans les paramètres « Vidéo et audio ».
+
 ### SponsorBlock
 
 - Passe automatiquement les séquences sponsorisées des vidéos YouTube, signalées par d'autres

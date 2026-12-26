@@ -88,6 +88,12 @@
             android:launchMode="singleTask" />
 
         <activity
+            android:name=".shorts.ShortsActivity"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/channel_tab_shorts" />
+
+        <activity
             android:name=".settings.SettingsActivity"
             android:exported="false"
             android:label="@string/settings" />

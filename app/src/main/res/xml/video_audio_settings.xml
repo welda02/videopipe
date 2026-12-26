@@ -244,6 +244,14 @@
 
         <SwitchPreferenceCompat
             android:defaultValue="true"
+            android:key="@string/shorts_player_key"
+            android:summary="@string/shorts_player_summary"
+            android:title="@string/shorts_player_title"
+            app:singleLineTitle="false"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
             android:key="@string/back_button_controls_queue_key"
             android:summary="@string/back_button_controls_queue_summary"
             android:title="@string/back_button_controls_queue_title"

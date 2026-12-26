@@ -28,6 +28,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.os.Parcelable
+import android.os.SystemClock
+import android.text.format.DateUtils
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.Menu
@@ -107,6 +109,7 @@ class FeedFragment : BaseStateFragment<FeedState>() {
     private var isRefreshing = false
 
     private var lastNewItemsCount = 0
+    private var relativeTimesUpdatedAt = 0L
 
     init {
         setHasOptionsMenu(true)
@@ -170,7 +173,10 @@ class FeedFragment : BaseStateFragment<FeedState>() {
 
     override fun onResume() {
         super.onResume()
-        updateRelativeTimeViews()
+        // the times are in minutes at best, so there is no need to do this on each change of tabs
+        if (SystemClock.elapsedRealtime() - relativeTimesUpdatedAt >= DateUtils.MINUTE_IN_MILLIS) {
+            updateRelativeTimeViews()
+        }
 
         if (groupName.isNotEmpty()) {
             activity?.supportActionBar?.subtitle = groupName
@@ -548,6 +554,7 @@ class FeedFragment : BaseStateFragment<FeedState>() {
     }
 
     private fun updateRelativeTimeViews() {
+        relativeTimesUpdatedAt = SystemClock.elapsedRealtime()
         updateRefreshViewState()
         groupAdapter.notifyItemRangeChanged(
             0,

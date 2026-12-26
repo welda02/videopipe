@@ -34,4 +34,11 @@
         <item quantity="one">%d video removed</item>
         <item quantity="other">%d videos removed</item>
     </plurals>
+    <string name="shorts_player_title">Dedicated player for Shorts</string>
+    <string name="shorts_player_summary">Plays Shorts in full height; swipe up for the next one</string>
+    <string name="shorts_comments">Comments</string>
+    <string name="shorts_save">Save</string>
+    <string name="shorts_download">Download</string>
+    <string name="shorts_open_as_video">Video page</string>
+    <string name="shorts_error">This Short could not be played</string>
 </resources>

@@ -70,6 +70,7 @@ import org.schabi.newpipe.extractor.NewPipe;
 import org.schabi.newpipe.extractor.StreamingService;
 import org.schabi.newpipe.extractor.comments.CommentsInfoItem;
 import org.schabi.newpipe.extractor.exceptions.ExtractionException;
+import org.schabi.newpipe.extractor.kiosk.KioskList;
 import org.schabi.newpipe.extractor.services.peertube.PeertubeInstance;
 import org.schabi.newpipe.fragments.BackPressable;
 import org.schabi.newpipe.fragments.MainFragment;
@@ -83,6 +84,8 @@ import org.schabi.newpipe.player.helper.PlayerHolder;
 import org.schabi.newpipe.player.playqueue.PlayQueue;
 import org.schabi.newpipe.settings.UpdateSettingsFragment;
 import org.schabi.newpipe.settings.migration.MigrationManager;
+import org.schabi.newpipe.settings.tabs.Tab;
+import org.schabi.newpipe.settings.tabs.TabsManager;
 import org.schabi.newpipe.util.Constants;
 import org.schabi.newpipe.util.DeviceUtils;
 import org.schabi.newpipe.util.KioskTranslator;
@@ -274,35 +277,47 @@ public class MainActivity extends AppCompatActivity {
      * @throws ExtractionException if the service didn't provide available kiosks
      */
     private void addDrawerMenuForCurrentService() throws ExtractionException {
+        final Menu menu = drawerLayoutBinding.navigation.getMenu();
+        // What is already in the bar on the home page would only be a duplicate here
+        final List<Tab> homeTabs = TabsManager.getManager(this).getTabs();
+
         //Tabs
-        drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_tabs_group, ITEM_ID_SUBSCRIPTIONS, ORDER,
-                        R.string.tab_subscriptions)
-                .setIcon(R.drawable.ic_tv);
-        drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_tabs_group, ITEM_ID_FEED, ORDER, R.string.fragment_feed_title)
-                .setIcon(R.drawable.ic_subscriptions);
-        drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_tabs_group, ITEM_ID_BOOKMARKS, ORDER, R.string.tab_bookmarks)
-                .setIcon(R.drawable.ic_bookmark);
-        drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_tabs_group, ITEM_ID_DOWNLOADS, ORDER, R.string.downloads)
+        if (!homeTabs.contains(Tab.Type.SUBSCRIPTIONS.getTab())) {
+            menu.add(R.id.menu_tabs_group, ITEM_ID_SUBSCRIPTIONS, ORDER, R.string.tab_subscriptions)
+                    .setIcon(R.drawable.ic_tv);
+        }
+        if (!homeTabs.contains(Tab.Type.FEED.getTab())) {
+            menu.add(R.id.menu_tabs_group, ITEM_ID_FEED, ORDER, R.string.fragment_feed_title)
+                    .setIcon(R.drawable.ic_subscriptions);
+        }
+        if (!homeTabs.contains(Tab.Type.BOOKMARKS.getTab())) {
+            menu.add(R.id.menu_tabs_group, ITEM_ID_BOOKMARKS, ORDER, R.string.tab_bookmarks)
+                    .setIcon(R.drawable.ic_bookmark);
+        }
+        menu.add(R.id.menu_tabs_group, ITEM_ID_DOWNLOADS, ORDER, R.string.downloads)
                 .setIcon(R.drawable.ic_file_download);
-        drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_tabs_group, ITEM_ID_HISTORY, ORDER, R.string.action_history)
-                .setIcon(R.drawable.ic_history);
+        if (!homeTabs.contains(Tab.Type.HISTORY.getTab()) && sharedPreferences.getBoolean(
+                getString(R.string.enable_watch_history_key), true)) {
+            menu.add(R.id.menu_tabs_group, ITEM_ID_HISTORY, ORDER, R.string.action_history)
+                    .setIcon(R.drawable.ic_history);
+        }
 
         //Kiosks
         final int currentServiceId = ServiceHelper.getSelectedServiceId(this);
-        final StreamingService service = NewPipe.getService(currentServiceId);
+        final KioskList kiosks = NewPipe.getService(currentServiceId).getKioskList();
+        final boolean defaultKioskOnHomePage =
+                homeTabs.contains(Tab.Type.DEFAULT_KIOSK.getTab());
 
         int kioskMenuItemId = 0;
 
-        for (final String ks : service.getKioskList().getAvailableKiosks()) {
-            drawerLayoutBinding.navigation.getMenu()
-                    .add(R.id.menu_kiosks_group, kioskMenuItemId, 0, KioskTranslator
-                            .getTranslatedKioskName(ks, this))
-                    .setIcon(KioskTranslator.getKioskIcon(ks));
+        for (final String ks : kiosks.getAvailableKiosks()) {
+            final boolean onHomePage = homeTabs.contains(new Tab.KioskTab(currentServiceId, ks))
+                    || (defaultKioskOnHomePage && ks.equals(kiosks.getDefaultKioskId()));
+            if (!onHomePage) {
+                menu.add(R.id.menu_kiosks_group, kioskMenuItemId, 0,
+                                KioskTranslator.getTranslatedKioskName(ks, this))
+                        .setIcon(KioskTranslator.getKioskIcon(ks));
+            }
             kioskMenuItemId++;
         }
 
@@ -419,23 +434,32 @@ public class MainActivity extends AppCompatActivity {
     private void toggleServices() {
         servicesShown = !servicesShown;
 
-        drawerLayoutBinding.navigation.getMenu().removeGroup(R.id.menu_services_group);
-        drawerLayoutBinding.navigation.getMenu().removeGroup(R.id.menu_tabs_group);
-        drawerLayoutBinding.navigation.getMenu().removeGroup(R.id.menu_kiosks_group);
-        drawerLayoutBinding.navigation.getMenu().removeGroup(R.id.menu_options_about_group);
-
         // Show up or down arrow
         drawerHeaderBinding.drawerArrow.setImageResource(
                 servicesShown ? R.drawable.ic_arrow_drop_up : R.drawable.ic_arrow_drop_down);
 
         if (servicesShown) {
+            clearDrawerMenu();
             showServices();
         } else {
-            try {
-                addDrawerMenuForCurrentService();
-            } catch (final Exception e) {
-                ErrorUtil.showUiErrorSnackbar(this, "Showing main page tabs", e);
-            }
+            showDrawerMenuForCurrentService();
+        }
+    }
+
+    private void clearDrawerMenu() {
+        final Menu menu = drawerLayoutBinding.navigation.getMenu();
+        menu.removeGroup(R.id.menu_services_group);
+        menu.removeGroup(R.id.menu_tabs_group);
+        menu.removeGroup(R.id.menu_kiosks_group);
+        menu.removeGroup(R.id.menu_options_about_group);
+    }
+
+    private void showDrawerMenuForCurrentService() {
+        clearDrawerMenu();
+        try {
+            addDrawerMenuForCurrentService();
+        } catch (final Exception e) {
+            ErrorUtil.showUiErrorSnackbar(this, "Showing main page tabs", e);
         }
     }
 
@@ -554,10 +578,10 @@ public class MainActivity extends AppCompatActivity {
             NavigationHelper.openMainActivity(this);
         }
 
-        final boolean isHistoryEnabled = sharedPreferences.getBoolean(
-                getString(R.string.enable_watch_history_key), true);
-        drawerLayoutBinding.navigation.getMenu().findItem(ITEM_ID_HISTORY)
-                .setVisible(isHistoryEnabled);
+        // the tabs on the home page and the history can be changed in the settings
+        if (!servicesShown) {
+            showDrawerMenuForCurrentService();
+        }
     }
 
     @Override

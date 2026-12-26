@@ -31,6 +31,7 @@ import org.schabi.newpipe.info_list.holder.StreamCardInfoItemHolder;
 import org.schabi.newpipe.info_list.holder.StreamGridInfoItemHolder;
 import org.schabi.newpipe.info_list.holder.StreamInfoItemHolder;
 import org.schabi.newpipe.info_list.holder.StreamMiniInfoItemHolder;
+import org.schabi.newpipe.info_list.holder.StreamShortInfoItemHolder;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
 import org.schabi.newpipe.util.FallbackViewHolder;
 import org.schabi.newpipe.util.OnClickGesture;
@@ -70,6 +71,7 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private static final int STREAM_HOLDER_TYPE = 0x101;
     private static final int GRID_STREAM_HOLDER_TYPE = 0x102;
     private static final int CARD_STREAM_HOLDER_TYPE = 0x103;
+    private static final int SHORT_STREAM_HOLDER_TYPE = 0x104;
     private static final int MINI_CHANNEL_HOLDER_TYPE = 0x200;
     private static final int CHANNEL_HOLDER_TYPE = 0x201;
     private static final int GRID_CHANNEL_HOLDER_TYPE = 0x202;
@@ -87,6 +89,7 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
     private boolean useMiniVariant = false;
     private boolean showFooter = false;
+    private boolean useShortsVariant = false;
 
     private ItemViewMode itemMode = ItemViewMode.LIST;
 
@@ -117,6 +120,11 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
     public void setUseMiniVariant(final boolean useMiniVariant) {
         this.useMiniVariant = useMiniVariant;
+    }
+
+    /** @param useShortsVariant whether all streams in this list are shorts */
+    public void setUseShortsVariant(final boolean useShortsVariant) {
+        this.useShortsVariant = useShortsVariant;
     }
 
     public void setItemViewMode(final ItemViewMode itemViewMode) {
@@ -239,7 +247,9 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         final InfoItem item = infoItemList.get(position);
         switch (item.getInfoType()) {
             case STREAM:
-                if (itemMode == ItemViewMode.CARD) {
+                if (useShortsVariant) {
+                    return SHORT_STREAM_HOLDER_TYPE;
+                } else if (itemMode == ItemViewMode.CARD) {
                     return CARD_STREAM_HOLDER_TYPE;
                 } else if (itemMode == ItemViewMode.GRID) {
                     return GRID_STREAM_HOLDER_TYPE;
@@ -302,6 +312,8 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                 return new StreamGridInfoItemHolder(infoItemBuilder, parent);
             case CARD_STREAM_HOLDER_TYPE:
                 return new StreamCardInfoItemHolder(infoItemBuilder, parent);
+            case SHORT_STREAM_HOLDER_TYPE:
+                return new StreamShortInfoItemHolder(infoItemBuilder, parent);
             case MINI_CHANNEL_HOLDER_TYPE:
                 return new ChannelMiniInfoItemHolder(infoItemBuilder, parent);
             case CHANNEL_HOLDER_TYPE:

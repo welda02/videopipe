@@ -108,6 +108,8 @@ import org.schabi.newpipe.player.playqueue.PlayQueueItem;
 import org.schabi.newpipe.player.playqueue.SinglePlayQueue;
 import org.schabi.newpipe.player.ui.MainPlayerUi;
 import org.schabi.newpipe.player.ui.VideoPlayerUi;
+import org.schabi.newpipe.shorts.Short;
+import org.schabi.newpipe.shorts.ShortsActivity;
 import org.schabi.newpipe.util.Constants;
 import org.schabi.newpipe.util.DeviceUtils;
 import org.schabi.newpipe.util.ExtractorHelper;
@@ -917,6 +919,13 @@ public final class VideoDetailFragment
                     isLoading.set(false);
                     clearPendingNewStream();
                     hideMainPlayerOnLoadingNewStream();
+                    if (addToBackStack && playQueue == null && Short.isShort(result)
+                            && ShortsActivity.isEnabled(activity)) {
+                        // opened e.g. from the feed or a link, where shorts can't be recognized
+                        ShortsActivity.open(activity, List.of(Short.of(result)), 0);
+                        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+                        return;
+                    }
                     if (result.getAgeLimit() != NO_AGE_LIMIT && !prefs.getBoolean(
                             getString(R.string.show_age_restricted_content), false)) {
                         hideAgeRestrictedContent();

@@ -498,6 +498,12 @@ public final class NavigationHelper {
             return;
         }
         try {
+            if (!(activity instanceof MainActivity)) {
+                // e.g. the comments of a short
+                openChannelFragmentUsingIntent(activity, comment.getServiceId(),
+                        comment.getUploaderUrl(), comment.getUploaderName());
+                return;
+            }
             openChannelFragment(activity.getSupportFragmentManager(), comment.getServiceId(),
                     comment.getUploaderUrl(), comment.getUploaderName());
         } catch (final Exception e) {

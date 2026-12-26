@@ -33,4 +33,11 @@
         <item quantity="many">%d vidéos retirées</item>
         <item quantity="other">%d vidéos retirées</item>
     </plurals>
+    <string name="shorts_player_title">Lecteur dédié aux Shorts</string>
+    <string name="shorts_player_summary">Affiche les Shorts en pleine hauteur ; glissez vers le haut pour passer au suivant</string>
+    <string name="shorts_comments">Commentaires</string>
+    <string name="shorts_save">Ajouter</string>
+    <string name="shorts_download">Télécharger</string>
+    <string name="shorts_open_as_video">Page vidéo</string>
+    <string name="shorts_error">Impossible de lire ce Short</string>
 </resources>

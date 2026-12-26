@@ -26,6 +26,7 @@
     <string name="screen_brightness_key">screen_brightness_key</string>
     <string name="screen_brightness_timestamp_key">screen_brightness_timestamp_key</string>
     <string name="clear_queue_confirmation_key">clear_queue_confirmation_key</string>
+    <string name="shorts_player_key" translatable="false">shorts_player</string>
     <string name="sponsor_block_key" translatable="false">sponsor_block</string>
     <string name="sponsor_block_categories_key" translatable="false">sponsor_block_categories</string>
     <string name="sponsor_block_about_key" translatable="false">sponsor_block_about</string>

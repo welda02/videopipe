@@ -1,6 +1,7 @@
 package org.schabi.newpipe.fragments.list.channel;
 
 import android.os.Bundle;
+import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,6 +9,8 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.evernote.android.state.State;
 
@@ -17,6 +20,7 @@ import org.schabi.newpipe.error.UserAction;
 import org.schabi.newpipe.extractor.InfoItem;
 import org.schabi.newpipe.extractor.ListExtractor;
 import org.schabi.newpipe.extractor.channel.tabs.ChannelTabInfo;
+import org.schabi.newpipe.extractor.channel.tabs.ChannelTabs;
 import org.schabi.newpipe.extractor.exceptions.ParsingException;
 import org.schabi.newpipe.extractor.linkhandler.ListLinkHandler;
 import org.schabi.newpipe.extractor.linkhandler.ListLinkHandlerFactory;
@@ -24,6 +28,7 @@ import org.schabi.newpipe.extractor.linkhandler.ReadyChannelTabListLinkHandler;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.fragments.list.BaseListInfoFragment;
 import org.schabi.newpipe.fragments.list.playlist.PlaylistControlViewHolder;
+import org.schabi.newpipe.info_list.ItemViewMode;
 import org.schabi.newpipe.player.playqueue.ChannelTabPlayQueue;
 import org.schabi.newpipe.player.playqueue.PlayQueue;
 import org.schabi.newpipe.util.ChannelTabHelper;
@@ -44,6 +49,8 @@ public class ChannelTabFragment extends BaseListInfoFragment<InfoItem, ChannelTa
     protected ListLinkHandler tabHandler;
     @State
     protected String channelName;
+
+    private static final int SHORT_MIN_WIDTH_DP = 115;
 
     private PlaylistControlBinding playlistControlBinding;
 
@@ -85,6 +92,34 @@ public class ChannelTabFragment extends BaseListInfoFragment<InfoItem, ChannelTa
                              @Nullable final ViewGroup container,
                              @Nullable final Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_channel_tab, container, false);
+    }
+
+    private boolean isShortsTab() {
+        return tabHandler != null && tabHandler.getContentFilters().contains(ChannelTabs.SHORTS);
+    }
+
+    @Override
+    protected void initViews(final View rootView, final Bundle savedInstanceState) {
+        infoListAdapter.setUseShortsVariant(isShortsTab());
+        super.initViews(rootView, savedInstanceState);
+    }
+
+    @Override
+    protected ItemViewMode getItemViewMode() {
+        return isShortsTab() ? ItemViewMode.GRID : super.getItemViewMode();
+    }
+
+    @Override
+    protected RecyclerView.LayoutManager getGridLayoutManager() {
+        if (!isShortsTab()) {
+            return super.getGridLayoutManager();
+        }
+        final DisplayMetrics metrics = getResources().getDisplayMetrics();
+        final int spanCount = Math.max(2,
+                (int) (metrics.widthPixels / metrics.density / SHORT_MIN_WIDTH_DP));
+        final GridLayoutManager layoutManager = new GridLayoutManager(activity, spanCount);
+        layoutManager.setSpanSizeLookup(infoListAdapter.getSpanSizeLookup(spanCount));
+        return layoutManager;
     }
 
     @Override

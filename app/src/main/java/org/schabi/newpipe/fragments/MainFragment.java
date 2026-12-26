@@ -50,6 +50,9 @@ import java.util.stream.Collectors;
 
 public class MainFragment extends BaseFragment implements TabLayout.OnTabSelectedListener {
     private static final int MAX_ITEMS_TO_SCROLL = 12;
+    private static final int MAX_KEPT_PAGES = 4;
+    private static final long PREPARE_FIRST_PAGE_DELAY_MS = 1000;
+    private static final long PREPARE_NEXT_PAGE_DELAY_MS = 500;
 
     private FragmentMainBinding binding;
     private SelectedTabsPagerAdapter pagerAdapter;
@@ -65,6 +68,9 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
     private boolean mainTabsPositionBottom;
     private String mainTabsPositionKey;
     private boolean ignorePageScroll = false;
+    private int pagerScrollState = ViewPager.SCROLL_STATE_IDLE;
+
+    private final Runnable preparePages = this::prepareNextPage;
 
     /*//////////////////////////////////////////////////////////////////////////
     // Fragment's LifeCycle
@@ -137,6 +143,7 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
 
             @Override
             public void onPageScrollStateChanged(final int state) {
+                pagerScrollState = state;
                 // the indicator moves on its own after a tap until the user swipes the pages
                 if (state != ViewPager.SCROLL_STATE_SETTLING) {
                     ignorePageScroll = false;
@@ -154,6 +161,10 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
                 scrollCurrentPageToTop();
             }
         });
+
+        // While they move, the pages are drawn as images rather than item by item
+        binding.pager.setPageTransformer(false, (page, position) -> { },
+                View.LAYER_TYPE_HARDWARE);
 
         updateTabLayoutPosition();
         setupTabs();
@@ -192,6 +203,9 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (binding != null) {
+            binding.pager.removeCallbacks(preparePages);
+        }
         binding = null;
     }
 
@@ -249,6 +263,28 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         updateTitleForTab(binding.pager.getCurrentItem());
 
         hasTabsChanged = false;
+
+        binding.pager.removeCallbacks(preparePages);
+        binding.pager.postDelayed(preparePages, PREPARE_FIRST_PAGE_DELAY_MS);
+    }
+
+    /**
+     * Creates the pages that are further away one after the other, and keeps them. Otherwise pages
+     * would be created and destroyed while switching between tabs, which makes the animation lag.
+     */
+    private void prepareNextPage() {
+        if (binding == null) {
+            return;
+        }
+        final ViewPager pager = binding.pager;
+        final int limit = pager.getOffscreenPageLimit();
+        if (limit >= Math.min(tabsList.size() - 1, MAX_KEPT_PAGES)) {
+            return;
+        }
+        if (pagerScrollState == ViewPager.SCROLL_STATE_IDLE) {
+            pager.setOffscreenPageLimit(limit + 1);
+        }
+        pager.postDelayed(preparePages, PREPARE_NEXT_PAGE_DELAY_MS);
     }
 
     private void updateTabsIconAndDescription() {
@@ -314,7 +350,7 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         pager.setAlpha(0);
         pager.setScaleX(0.98f);
         pager.setScaleY(0.98f);
-        pager.animate().alpha(1).scaleX(1).scaleY(1).setDuration(240)
+        pager.animate().alpha(1).scaleX(1).scaleY(1).setDuration(240).withLayer()
                 .setInterpolator(new FastOutSlowInInterpolator()).start();
     }
 

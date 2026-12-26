@@ -31,6 +31,8 @@ import org.schabi.newpipe.fragments.OnScrollBelowItemsListener;
 import org.schabi.newpipe.info_list.InfoListAdapter;
 import org.schabi.newpipe.info_list.ItemViewMode;
 import org.schabi.newpipe.info_list.dialog.InfoItemDialog;
+import org.schabi.newpipe.shorts.Short;
+import org.schabi.newpipe.shorts.ShortsActivity;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.OnClickGesture;
 import org.schabi.newpipe.util.StateSaver;
@@ -40,6 +42,7 @@ import org.schabi.newpipe.views.SuperScrollLayoutManager;
 import java.util.List;
 import java.util.Queue;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
         implements ListViewContract<I, N>, StateSaver.WriteRead,
@@ -378,6 +381,17 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
 
     private void onStreamSelected(final StreamInfoItem selectedItem) {
         onItemSelected(selectedItem);
+        if (selectedItem.isShortFormContent() && ShortsActivity.isEnabled(requireContext())) {
+            final List<StreamInfoItem> shorts = infoListAdapter.getItemsList().stream()
+                    .filter(StreamInfoItem.class::isInstance)
+                    .map(StreamInfoItem.class::cast)
+                    .filter(StreamInfoItem::isShortFormContent)
+                    .collect(Collectors.toList());
+            ShortsActivity.open(requireContext(),
+                    shorts.stream().map(Short::of).collect(Collectors.toList()),
+                    Math.max(shorts.indexOf(selectedItem), 0));
+            return;
+        }
         NavigationHelper.openVideoDetailFragment(requireContext(), getFM(),
                 selectedItem.getServiceId(), selectedItem.getUrl(), selectedItem.getName(),
                 null, false);
