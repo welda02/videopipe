@@ -62,4 +62,9 @@
         <item quantity="one">%d upcoming video</item>
         <item quantity="other">%d upcoming videos</item>
     </plurals>
+    <string name="player_brightness">Brightness</string>
+    <string name="player_exit_fullscreen">Exit fullscreen</string>
+    <string name="player_queue">Queue</string>
+    <string name="player_previous">Previous</string>
+    <string name="player_next">Next</string>
 </resources>

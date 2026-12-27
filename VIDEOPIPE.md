@@ -25,6 +25,8 @@ signaler les bugs de VideoPipe et de ne pas lui proposer ce code : NewPipe refus
 - SponsorBlock (`player/sponsorblock`) : passe les séquences sponsorisées des vidéos YouTube et les
   colore sur la barre de lecture. Réglages dans « Vidéo et audio ». Seul le début du hachage de
   l'identifiant de la vidéo est envoyé à `sponsor.ajay.app`.
+- Lecteur en plein écran : `FullscreenLayout.kt` déplace les options sous la barre de lecture,
+  `LevelControls.kt` gère les curseurs de volume et de luminosité (boutons et gestes).
 - Lecteur et page d'une vidéo : toutes les options sont visibles sans rien déplier, les onglets sous
   la vidéo utilisent la même barre flottante que l'accueil.
 - File de lecture : position affichée, « Lire juste après », « Retirer les vidéos à venir »,

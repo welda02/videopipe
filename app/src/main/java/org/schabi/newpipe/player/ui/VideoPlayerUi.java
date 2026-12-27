@@ -773,6 +773,13 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         final boolean showPrev = playQueue.getIndex() != 0;
         final boolean showNext = playQueue.getIndex() + 1 != playQueue.getStreams().size();
 
+        if (isFullscreen()) {
+            // these are next to the other options then, see FullscreenLayout
+            binding.fullscreenPrevious.setVisibility(showPrev ? View.VISIBLE : View.GONE);
+            binding.fullscreenNext.setVisibility(showNext ? View.VISIBLE : View.GONE);
+            return;
+        }
+
         binding.playPreviousButton.setVisibility(showPrev ? View.VISIBLE : View.INVISIBLE);
         binding.playPreviousButton.setAlpha(showPrev ? 1.0f : 0.0f);
         binding.playNextButton.setVisibility(showNext ? View.VISIBLE : View.INVISIBLE);
@@ -937,6 +944,12 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
     private void animatePlayButtons(final boolean show, final long duration) {
         animate(binding.playPauseButton, show, duration, AnimationType.SCALE_AND_ALPHA);
+
+        if (isFullscreen()) {
+            animate(binding.seekBackButton, show, duration, AnimationType.SCALE_AND_ALPHA);
+            animate(binding.seekForwardButton, show, duration, AnimationType.SCALE_AND_ALPHA);
+            return;
+        }
 
         @Nullable final PlayQueue playQueue = player.getPlayQueue();
         if (playQueue == null) {

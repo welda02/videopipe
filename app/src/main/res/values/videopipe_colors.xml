@@ -11,5 +11,6 @@
     <color name="player_accent">#E5825F</color>
     <color name="player_track_background">#4DFFFFFF</color>
     <color name="player_track_buffer">#66FFFFFF</color>
+    <color name="player_level_background">#80141413</color>
     <color name="sponsor_segment">#FFD166</color>
 </resources>

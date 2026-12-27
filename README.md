@@ -51,6 +51,8 @@ plus pratique et le saut automatique des séquences sponsorisées.
   liste.
 - Page d'une vidéo : toutes les actions sont visibles d'un coup, et les commentaires, vidéos similaires
   et informations ont leur propre barre flottante.
+- Plein écran avec les commandes en bas, reculer/avancer au centre, et des curseurs de volume et de
+  luminosité sur les côtés ; glisser le doigt n'importe où sur l'écran les règle aussi
 - Lecteur aux options regroupées dans de petites pastilles, mini-lecteur en carte arrondie avec la
   progression.
 - Panneau d'actions à l'appui long, tirer pour rafraîchir et animations de chargement.

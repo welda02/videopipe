@@ -103,6 +103,19 @@
                     tools:ignore="RtlHardcoded">
 
                     <androidx.appcompat.widget.AppCompatImageButton
+                        android:id="@+id/fullscreenBackButton"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/player_exit_fullscreen"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_arrow_back"
+                        android:visibility="gone"
+                        app:tint="@color/white" />
+
+                    <androidx.appcompat.widget.AppCompatImageButton
                         android:id="@+id/playerCloseButton"
                         android:layout_width="35dp"
                         android:layout_height="35dp"
@@ -168,6 +181,7 @@
                         </LinearLayout>
 
                         <FrameLayout
+                            android:id="@+id/audioTrackContainer"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_weight="1">
@@ -282,6 +296,7 @@
                         tools:text="FIT" />
 
                     <FrameLayout
+                        android:id="@+id/captionContainer"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="3">
@@ -453,7 +468,8 @@
                 android:id="@+id/bottomControls"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_alignParentBottom="true"
+                android:layout_above="@+id/fullscreenActions"
+                android:layout_alignWithParentIfMissing="true"
                 android:gravity="center"
                 android:minHeight="40dp"
                 android:orientation="horizontal"
@@ -529,6 +545,76 @@
                     tools:ignore="RtlHardcoded"
                     tools:visibility="visible" />
             </LinearLayout>
+
+            <!-- Only in fullscreen, where the options from the top are moved here, too -->
+            <HorizontalScrollView
+                android:id="@+id/fullscreenActions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignParentBottom="true"
+                android:fillViewport="true"
+                android:paddingBottom="4dp"
+                android:scrollbars="none"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/fullscreenActionsRow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="8dp">
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/fullscreenSegments"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:gravity="center"
+                        android:singleLine="true"
+                        android:text="@string/chapters"
+                        android:textColor="@android:color/white"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/fullscreenQueue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:gravity="center"
+                        android:singleLine="true"
+                        android:text="@string/player_queue"
+                        android:textColor="@android:color/white"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/fullscreenPrevious"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:gravity="center"
+                        android:singleLine="true"
+                        android:text="@string/player_previous"
+                        android:textColor="@android:color/white"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/fullscreenNext"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:gravity="center"
+                        android:singleLine="true"
+                        android:text="@string/player_next"
+                        android:textColor="@android:color/white"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                </LinearLayout>
+            </HorizontalScrollView>
         </RelativeLayout>
 
         <LinearLayout
@@ -552,6 +638,24 @@
                 android:src="@drawable/ic_previous"
                 app:tint="@color/white" />
 
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:id="@+id/seekBackButton"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:background="@drawable/player_seek_back_background"
+                android:clickable="true"
+                android:contentDescription="@string/rewind"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:paddingTop="4dp"
+                android:textColor="@android:color/white"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="10" />
 
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/playPauseButton"
@@ -564,6 +668,25 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_pause"
                 app:tint="@color/white" />
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:id="@+id/seekForwardButton"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:background="@drawable/player_seek_forward_background"
+                android:clickable="true"
+                android:contentDescription="@string/forward"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:paddingTop="4dp"
+                android:textColor="@android:color/white"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="10" />
 
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/playNextButton"
@@ -729,59 +852,22 @@
             android:layout_gravity="center"
             tools:ignore="RtlHardcoded">
 
-            <RelativeLayout
-                android:id="@+id/volumeRelativeLayout"
+            <org.schabi.newpipe.views.player.LevelSlider
+                android:id="@+id/leftLevelSlider"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
-                android:background="@drawable/background_oval_black_transparent"
-                android:visibility="gone"
-                tools:visibility="visible">
-
-                <ProgressBar
-                    android:id="@+id/volumeProgressBar"
-                    style="?android:progressBarStyleHorizontal"
-                    android:layout_width="128dp"
-                    android:layout_height="128dp"
-                    android:indeterminate="false"
-                    android:progressDrawable="@drawable/progress_circular_white" />
-
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:id="@+id/volumeImageView"
-                    android:layout_width="70dp"
-                    android:layout_height="70dp"
-                    android:layout_centerInParent="true"
-                    app:tint="@color/white"
-                    tools:ignore="ContentDescription"
-                    tools:src="@drawable/ic_volume_up" />
-            </RelativeLayout>
-
-            <RelativeLayout
-                android:id="@+id/brightnessRelativeLayout"
+                android:layout_alignParentLeft="true"
+                android:layout_centerVertical="true"
+                android:layout_marginHorizontal="16dp"
+                android:visibility="gone" />
+            <org.schabi.newpipe.views.player.LevelSlider
+                android:id="@+id/rightLevelSlider"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
-                android:background="@drawable/background_oval_black_transparent"
-                android:visibility="gone"
-                tools:visibility="visible">
-
-                <ProgressBar
-                    android:id="@+id/brightnessProgressBar"
-                    style="?android:progressBarStyleHorizontal"
-                    android:layout_width="128dp"
-                    android:layout_height="128dp"
-                    android:indeterminate="false"
-                    android:progressDrawable="@drawable/progress_circular_white" />
-
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:id="@+id/brightnessImageView"
-                    android:layout_width="70dp"
-                    android:layout_height="70dp"
-                    android:layout_centerInParent="true"
-                    app:tint="@color/white"
-                    tools:ignore="ContentDescription"
-                    tools:src="@drawable/ic_brightness_high" />
-            </RelativeLayout>
+                android:layout_alignParentRight="true"
+                android:layout_centerVertical="true"
+                android:layout_marginHorizontal="16dp"
+                android:visibility="gone" />
 
         </RelativeLayout>
 

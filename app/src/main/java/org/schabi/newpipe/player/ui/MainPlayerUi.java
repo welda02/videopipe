@@ -33,7 +33,6 @@ import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -102,6 +101,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
     // fullscreen player
     private ItemTouchHelper itemTouchHelper;
+    private final FullscreenLayout fullscreenLayout;
+    private final LevelControls levelControls;
 
 
     /*//////////////////////////////////////////////////////////////////////////
@@ -112,6 +113,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     public MainPlayerUi(@NonNull final Player player,
                         @NonNull final PlayerBinding playerBinding) {
         super(player, playerBinding);
+        fullscreenLayout = new FullscreenLayout(playerBinding);
+        levelControls = new LevelControls(this, playerBinding, player);
     }
 
     /**
@@ -170,6 +173,15 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.queueButton.setOnClickListener(v -> onQueueClicked());
         binding.segmentsButton.setOnClickListener(v -> onSegmentsClicked());
 
+        binding.fullscreenBackButton.setOnClickListener(v ->
+                getParentActivity().ifPresent(Activity::onBackPressed));
+        binding.fullscreenQueue.setOnClickListener(v -> onQueueClicked());
+        binding.fullscreenSegments.setOnClickListener(v -> onSegmentsClicked());
+        binding.fullscreenPrevious.setOnClickListener(makeOnClickListener(player::playPrevious));
+        binding.fullscreenNext.setOnClickListener(makeOnClickListener(player::playNext));
+        binding.seekBackButton.setOnClickListener(makeOnClickListener(player::fastRewind));
+        binding.seekForwardButton.setOnClickListener(makeOnClickListener(player::fastForward));
+
         binding.addToPlaylistButton.setOnClickListener(v ->
                 getParentActivity().map(FragmentActivity::getSupportFragmentManager)
                         .ifPresent(fragmentManager ->
@@ -213,6 +225,11 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.queueButton.setOnClickListener(null);
         binding.segmentsButton.setOnClickListener(null);
         binding.addToPlaylistButton.setOnClickListener(null);
+        for (final View button : List.of(binding.fullscreenBackButton, binding.fullscreenQueue,
+                binding.fullscreenSegments, binding.fullscreenPrevious, binding.fullscreenNext,
+                binding.seekBackButton, binding.seekForwardButton)) {
+            button.setOnClickListener(null);
+        }
 
         context.getContentResolver().unregisterContentObserver(settingsContentObserver);
 
@@ -254,6 +271,9 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         if (isFullscreen) {
             toggleFullscreen();
         }
+        // the same views might be used again for the popup player
+        fullscreenLayout.apply(false);
+        levelControls.destroy();
 
         removeViewFromParent();
     }
@@ -292,8 +312,6 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         setupScreenRotationButton();
         binding.resizeTextView.setVisibility(View.VISIBLE);
         binding.getRoot().findViewById(R.id.metadataView).setVisibility(View.VISIBLE);
-        binding.topControls.setOrientation(LinearLayout.VERTICAL);
-        binding.primaryControls.getLayoutParams().width = MATCH_PARENT;
         binding.secondaryControls.setVisibility(View.VISIBLE);
         updateFullscreenOnlyButtons();
         binding.switchMute.setVisibility(View.VISIBLE);
@@ -305,8 +323,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
         binding.metadataView.setVisibility(isFullscreen ? View.VISIBLE : View.GONE);
 
-        // Reset workaround changes from popup player
-        binding.audioTrackTextView.setMaxWidth(Integer.MAX_VALUE);
+        // Also resets what the popup player changes
+        updateFullscreenLayout();
     }
 
     @Override
@@ -320,11 +338,9 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
         final int textPadding =
                 resources.getDimensionPixelSize(R.dimen.player_main_option_text_padding);
-        for (final View option : List.of(binding.qualityTextView, binding.audioTrackTextView,
-                binding.playbackSpeed, binding.captionTextView, binding.resizeTextView)) {
-            option.setBackgroundResource(R.drawable.player_option_background);
-            option.setPadding(textPadding, 0, textPadding, 0);
-        }
+        binding.resizeTextView.setPadding(textPadding, 0, textPadding, 0);
+        // the other options look different depending on where they are
+        updateFullscreenLayout();
     }
     //endregion
 
@@ -463,10 +479,32 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 .map(List::isEmpty)
                 .orElse(/*no stream info=*/true);
 
+        if (isFullscreen) {
+            binding.queueButton.setVisibility(View.GONE);
+            binding.segmentsButton.setVisibility(View.GONE);
+            binding.fullscreenQueue.setVisibility(showQueue ? View.VISIBLE : View.GONE);
+            binding.fullscreenSegments.setVisibility(showSegment ? View.VISIBLE : View.GONE);
+            return;
+        }
+
         binding.queueButton.setVisibility(showQueue ? View.VISIBLE : View.GONE);
         binding.queueButton.setAlpha(showQueue ? 1.0f : 0.0f);
         binding.segmentsButton.setVisibility(showSegment ? View.VISIBLE : View.GONE);
         binding.segmentsButton.setAlpha(showSegment ? 1.0f : 0.0f);
+    }
+
+    @Override
+    public void showHideShadow(final boolean show, final long duration) {
+        super.showHideShadow(show, duration);
+        levelControls.onControlsShown(show, duration);
+    }
+
+    private void updateFullscreenLayout() {
+        fullscreenLayout.apply(isFullscreen);
+        final String seekSeconds = String.valueOf(
+                PlayerHelper.retrieveSeekDurationFromPreferences(player) / 1000);
+        binding.seekBackButton.setText(seekSeconds);
+        binding.seekForwardButton.setText(seekSeconds);
     }
 
     @Override
@@ -569,34 +607,16 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     public void onLayoutChange(final View view, final int l, final int t, final int r, final int b,
                                final int ol, final int ot, final int or, final int ob) {
         if (l != ol || t != ot || r != or || b != ob) {
-            // Use a smaller value to be consistent across screen orientations, and to make usage
-            // easier. Multiply by 3/4 to ensure the user does not need to move the finger up to the
-            // screen border, in order to reach the maximum volume/brightness.
-            final int width = r - l;
-            final int height = b - t;
-            final int min = Math.min(width, height);
-            final int maxGestureLength = (int) (min * 0.75);
-
-            if (DEBUG) {
-                Log.d(TAG, "maxGestureLength = " + maxGestureLength);
-            }
-
-            binding.volumeProgressBar.setMax(maxGestureLength);
-            binding.brightnessProgressBar.setMax(maxGestureLength);
-
-            setInitialGestureValues();
             binding.itemsListPanel.getLayoutParams().height =
-                    height - binding.itemsListPanel.getTop();
+                    b - t - binding.itemsListPanel.getTop();
+            // the width is only known now, but views can't be changed while they are laid out
+            view.post(() -> fullscreenLayout.arrangeTop(isFullscreen));
         }
     }
 
-    private void setInitialGestureValues() {
-        if (player.getAudioReactor() != null) {
-            final float currentVolumeNormalized = (float) player.getAudioReactor().getVolume()
-                    / player.getAudioReactor().getMaxVolume();
-            binding.volumeProgressBar.setProgress(
-                    (int) (binding.volumeProgressBar.getMax() * currentVolumeNormalized));
-        }
+    @NonNull
+    public LevelControls getLevelControls() {
+        return levelControls;
     }
     //endregion
 
@@ -968,6 +988,11 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.metadataView.setVisibility(isFullscreen ? View.VISIBLE : View.GONE);
         binding.playerCloseButton.setVisibility(isFullscreen ? View.GONE : View.VISIBLE);
         updateFullscreenOnlyButtons();
+        updateFullscreenLayout();
+        showOrHideButtons();
+        if (!isFullscreen) {
+            levelControls.onControlsShown(false, 0);
+        }
         setupScreenRotationButton();
     }
 

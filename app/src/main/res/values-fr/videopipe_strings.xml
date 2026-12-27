@@ -62,4 +62,9 @@
         <item quantity="many">%d vidéos à venir</item>
         <item quantity="other">%d vidéos à venir</item>
     </plurals>
+    <string name="player_brightness">Luminosité</string>
+    <string name="player_exit_fullscreen">Quitter le plein écran</string>
+    <string name="player_queue">File d’attente</string>
+    <string name="player_previous">Précédente</string>
+    <string name="player_next">Suivante</string>
 </resources>

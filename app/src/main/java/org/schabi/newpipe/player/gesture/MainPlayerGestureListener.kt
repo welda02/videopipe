@@ -4,18 +4,10 @@ import android.util.Log
 import android.view.MotionEvent
 import android.view.View
 import android.view.View.OnTouchListener
-import android.widget.ProgressBar
-import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.view.isVisible
 import kotlin.math.abs
+import kotlin.math.min
 import org.schabi.newpipe.MainActivity
-import org.schabi.newpipe.R
-import org.schabi.newpipe.ktx.AnimationType
-import org.schabi.newpipe.ktx.animate
 import org.schabi.newpipe.player.Player
-import org.schabi.newpipe.player.helper.AudioReactor
-import org.schabi.newpipe.player.helper.PlayerHelper
 import org.schabi.newpipe.player.ui.MainPlayerUi
 import org.schabi.newpipe.util.ThemeHelper.getAndroidDimenPx
 
@@ -33,7 +25,9 @@ class MainPlayerGestureListener(
 
     override fun onTouch(v: View, event: MotionEvent): Boolean {
         super.onTouch(v, event)
-        if (event.action == MotionEvent.ACTION_UP && isMoving) {
+        if ((event.action == MotionEvent.ACTION_UP || event.action == MotionEvent.ACTION_CANCEL) &&
+            isMoving
+        ) {
             isMoving = false
             onScrollEnd(event)
         }
@@ -68,100 +62,9 @@ class MainPlayerGestureListener(
         return true
     }
 
-    private fun onScrollVolume(distanceY: Float) {
-        val bar: ProgressBar = binding.volumeProgressBar
-        val audioReactor: AudioReactor = player.audioReactor
-
-        // If we just started sliding, change the progress bar to match the system volume
-        if (!binding.volumeRelativeLayout.isVisible) {
-            val volumePercent: Float = audioReactor.volume / audioReactor.maxVolume.toFloat()
-            bar.progress = (volumePercent * bar.max).toInt()
-        }
-
-        // Update progress bar
-        binding.volumeProgressBar.incrementProgressBy(distanceY.toInt())
-
-        // Update volume
-        val currentProgressPercent: Float = bar.progress / bar.max.toFloat()
-        val currentVolume = (audioReactor.maxVolume * currentProgressPercent).toInt()
-        audioReactor.volume = currentVolume
-        if (DEBUG) {
-            Log.d(TAG, "onScroll().volumeControl, currentVolume = $currentVolume")
-        }
-
-        // Update player center image
-        binding.volumeImageView.setImageDrawable(
-            AppCompatResources.getDrawable(
-                player.context,
-                when {
-                    currentProgressPercent <= 0 -> R.drawable.ic_volume_off
-                    currentProgressPercent < 0.25 -> R.drawable.ic_volume_mute
-                    currentProgressPercent < 0.75 -> R.drawable.ic_volume_down
-                    else -> R.drawable.ic_volume_up
-                }
-            )
-        )
-
-        // Make sure the correct layout is visible
-        if (!binding.volumeRelativeLayout.isVisible) {
-            binding.volumeRelativeLayout.animate(true, 200, AnimationType.SCALE_AND_ALPHA)
-        }
-        binding.brightnessRelativeLayout.isVisible = false
-    }
-
-    private fun onScrollBrightness(distanceY: Float) {
-        val parent: AppCompatActivity = playerUi.parentActivity.orElse(null) ?: return
-        val window = parent.window
-        val layoutParams = window.attributes
-        val bar: ProgressBar = binding.brightnessProgressBar
-
-        // Update progress bar
-        val oldBrightness = layoutParams.screenBrightness
-        bar.progress = (bar.max * oldBrightness.coerceIn(0f, 1f)).toInt()
-        bar.incrementProgressBy(distanceY.toInt())
-
-        // Update brightness
-        val currentProgressPercent = bar.progress.toFloat() / bar.max
-        layoutParams.screenBrightness = currentProgressPercent
-        window.attributes = layoutParams
-
-        // Save current brightness level
-        PlayerHelper.setScreenBrightness(parent, currentProgressPercent)
-        if (DEBUG) {
-            Log.d(
-                TAG,
-                "onScroll().brightnessControl, " +
-                    "currentBrightness = " + currentProgressPercent
-            )
-        }
-
-        // Update player center image
-        binding.brightnessImageView.setImageDrawable(
-            AppCompatResources.getDrawable(
-                player.context,
-                when {
-                    currentProgressPercent < 0.25 -> R.drawable.ic_brightness_low
-                    currentProgressPercent < 0.75 -> R.drawable.ic_brightness_medium
-                    else -> R.drawable.ic_brightness_high
-                }
-            )
-        )
-
-        // Make sure the correct layout is visible
-        if (!binding.brightnessRelativeLayout.isVisible) {
-            binding.brightnessRelativeLayout.animate(true, 200, AnimationType.SCALE_AND_ALPHA)
-        }
-        binding.volumeRelativeLayout.isVisible = false
-    }
-
     override fun onScrollEnd(event: MotionEvent) {
         super.onScrollEnd(event)
-        if (binding.volumeRelativeLayout.isVisible) {
-            binding.volumeRelativeLayout.animate(false, 200, AnimationType.SCALE_AND_ALPHA, 200)
-        }
-        if (binding.brightnessRelativeLayout.isVisible) {
-            binding.brightnessRelativeLayout.animate(false, 200, AnimationType.SCALE_AND_ALPHA, 200)
-        }
+        playerUi.levelControls.onScrollEnd()
     }
 
     override fun onScroll(
@@ -196,23 +99,13 @@ class MainPlayerGestureListener(
         isMoving = true
 
         // -- Brightness and Volume control --
-        if (getDisplayHalfPortion(initialEvent) == DisplayPortion.RIGHT_HALF) {
-            when (PlayerHelper.getActionForRightGestureSide(player.context)) {
-                player.context.getString(R.string.volume_control_key) ->
-                    onScrollVolume(distanceY)
-
-                player.context.getString(R.string.brightness_control_key) ->
-                    onScrollBrightness(distanceY)
-            }
-        } else {
-            when (PlayerHelper.getActionForLeftGestureSide(player.context)) {
-                player.context.getString(R.string.volume_control_key) ->
-                    onScrollVolume(distanceY)
-
-                player.context.getString(R.string.brightness_control_key) ->
-                    onScrollBrightness(distanceY)
-            }
-        }
+        // Use the smaller side to be consistent across screen orientations. Multiply by 3/4 so that
+        // the finger does not need to reach the border of the screen to get to the maximum.
+        val fullLength = min(binding.root.width, binding.root.height) * 0.75f
+        playerUi.levelControls.onScroll(
+            getDisplayHalfPortion(initialEvent) == DisplayPortion.RIGHT_HALF,
+            distanceY / fullLength
+        )
 
         return true
     }
