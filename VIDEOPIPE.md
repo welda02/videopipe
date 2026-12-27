@@ -33,6 +33,7 @@ signaler les bugs de VideoPipe et de ne pas lui proposer ce code : NewPipe refus
 - Nouveautés (`FeedChecker.kt`) : le petit flux public de chaque chaîne YouTube est lu d'abord, ses
   pages ne sont chargées que s'il y a du nouveau, un direct ou une première à venir. Actualisation en
   arrière-plan en option (`FeedRefreshWorker.kt`).
+  Les vidéos à venir sont rangées derrière une ligne repliée (`UpcomingHeaderItem.kt`).
 - « Signaler un problème » ouvre un ticket GitHub prérempli (`IssueReport.kt`) ; rien ne part seul.
 - Nouvelle option « Le bouton retour contrôle la file de lecture » (Vidéo et audio).
 
@@ -60,3 +61,7 @@ Styles, couleurs et formes propres au fork : `videopipe_styles.xml`, `videopipe_
 Le workflow « VideoPipe APK » publie un APK dans les Releases si ces secrets GitHub Actions existent :
 `VIDEOPIPE_KEYSTORE_BASE64` et `VIDEOPIPE_KEYSTORE_PASSWORD`. La clé doit rester la même et ne jamais
 être ajoutée au dépôt : sans elle, Android refuse de mettre à jour l'application installée.
+
+Les notes de version vont dans la release, pas dans un fichier du dépôt : le workflow reprend les
+sections du dernier commit publié sur `main` (`### Nouveautés`, `### Améliorations`,
+`### Corrections`), en points.

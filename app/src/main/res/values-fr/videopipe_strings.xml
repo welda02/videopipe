@@ -56,4 +56,10 @@
     <string name="report_problem_paste">Le rapport est long, il a donc été copié : remplacez ce texte en le collant ici.</string>
     <string name="report_problem_template">**Que se passe-t-il ?**\n\n\n**Que faisiez-vous juste avant ?**\n\n\n---\nVideoPipe %1$s, Android %2$s, %3$s</string>
     <string name="report_problem_comment">Votre commentaire :</string>
+    <string name="feed_upcoming_badge">À venir</string>
+    <plurals name="feed_upcoming_count">
+        <item quantity="one">%d vidéo à venir</item>
+        <item quantity="many">%d vidéos à venir</item>
+        <item quantity="other">%d vidéos à venir</item>
+    </plurals>
 </resources>

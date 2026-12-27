@@ -2,9 +2,11 @@ package org.schabi.newpipe.local.feed.item
 
 import android.content.Context
 import android.text.TextUtils
+import android.text.format.DateUtils
 import android.view.View
 import androidx.preference.PreferenceManager
 import com.xwray.groupie.viewbinding.BindableItem
+import java.time.OffsetDateTime
 import java.util.concurrent.TimeUnit
 import java.util.function.Consumer
 import org.schabi.newpipe.MainActivity
@@ -24,10 +26,18 @@ import org.schabi.newpipe.util.image.CoilHelper
 
 data class StreamItem(
     val streamWithState: StreamWithState,
-    var itemVersion: ItemVersion = ItemVersion.NORMAL
+    var itemVersion: ItemVersion = ItemVersion.NORMAL,
+    val isUpcoming: Boolean = isUpcoming(streamWithState.stream)
 ) : BindableItem<ListStreamItemBinding>() {
     companion object {
         const val UPDATE_RELATIVE_TIME = 1
+        private const val UPCOMING_ALPHA = 0.55f
+
+        /**
+         * @return whether this is a premiere or a live stream that has yet to start
+         */
+        fun isUpcoming(stream: StreamEntity, now: OffsetDateTime = OffsetDateTime.now()) = !StreamTypeUtil.isLiveStream(stream.streamType) &&
+            stream.uploadDate?.isAfter(now) == true
     }
 
     private val stream: StreamEntity = streamWithState.stream
@@ -68,7 +78,17 @@ data class StreamItem(
         viewBinding.itemVideoTitleView.text = stream.title
         viewBinding.itemUploaderView.text = stream.uploader
 
-        if (stream.duration > 0) {
+        // the same views are used again for other videos, so this always has to be set
+        val alpha = if (isUpcoming) UPCOMING_ALPHA else 1f
+        viewBinding.itemThumbnailView.alpha = alpha
+        viewBinding.itemVideoTitleView.alpha = alpha
+
+        if (isUpcoming) {
+            viewBinding.itemDurationView.setText(R.string.feed_upcoming_badge)
+            viewBinding.itemDurationView.setBackgroundResource(R.drawable.duration_background)
+            viewBinding.itemDurationView.visibility = View.VISIBLE
+            viewBinding.itemProgressView.visibility = View.GONE
+        } else if (stream.duration > 0) {
             viewBinding.itemDurationView.text = Localization.getDurationString(stream.duration)
             viewBinding.itemDurationView.setBackgroundResource(
                 R.drawable.duration_background
@@ -110,6 +130,16 @@ data class StreamItem(
     }
 
     private fun getStreamInfoDetailLine(context: Context): String {
+        val startDate = stream.uploadDate
+        if (isUpcoming && startDate != null) {
+            return DateUtils.formatDateTime(
+                context,
+                startDate.toInstant().toEpochMilli(),
+                DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or
+                    DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_ALL
+            )
+        }
+
         var viewsAndDate = ""
         val viewCount = stream.viewCount
         if (viewCount != null && viewCount >= 0) {

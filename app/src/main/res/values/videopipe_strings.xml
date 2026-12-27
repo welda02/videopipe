@@ -57,4 +57,9 @@
     <string name="report_problem_paste">The report is long, so it was copied: replace this text by pasting it here.</string>
     <string name="report_problem_template">**What happens?**\n\n\n**What did you do before that?**\n\n\n---\nVideoPipe %1$s, Android %2$s, %3$s</string>
     <string name="report_problem_comment">Your comment:</string>
+    <string name="feed_upcoming_badge">Upcoming</string>
+    <plurals name="feed_upcoming_count">
+        <item quantity="one">%d upcoming video</item>
+        <item quantity="other">%d upcoming videos</item>
+    </plurals>
 </resources>

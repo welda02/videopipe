@@ -84,6 +84,7 @@ plus pratique et le saut automatique des séquences sponsorisées.
 
 - Nouveautés vite actualisées : seules les chaînes qui ont publié quelque chose sont chargées en
   entier. Actualisation en arrière-plan en option
+- Vidéos à venir regroupées sur une ligne discrète, à déplier d'un appui
 - Abonnements aux chaînes sans compte, réunis en groupes
 - Fil des nouvelles vidéos et notifications
 - Playlists locales et favoris

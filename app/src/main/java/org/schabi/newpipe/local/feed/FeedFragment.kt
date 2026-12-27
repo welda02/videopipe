@@ -76,6 +76,7 @@ import org.schabi.newpipe.ktx.animate
 import org.schabi.newpipe.ktx.animateHideRecyclerViewAllowingScrolling
 import org.schabi.newpipe.ktx.slideUp
 import org.schabi.newpipe.local.feed.item.StreamItem
+import org.schabi.newpipe.local.feed.item.UpcomingHeaderItem
 import org.schabi.newpipe.local.feed.service.FeedLoadService
 import org.schabi.newpipe.local.subscription.SubscriptionManager
 import org.schabi.newpipe.util.DeviceUtils
@@ -97,6 +98,12 @@ class FeedFragment : BaseStateFragment<FeedState>() {
     @State
     @JvmField
     var listState: Parcelable? = null
+
+    @State
+    @JvmField
+    var isUpcomingExpanded = false
+
+    private var loadedItems = emptyList<StreamItem>()
 
     private var groupId = FeedGroupEntity.GROUP_ALL_ID
     private var groupName = ""
@@ -399,7 +406,10 @@ class FeedFragment : BaseStateFragment<FeedState>() {
 
     private val listenerStreamItem = object : OnItemClickListener, OnItemLongClickListener {
         override fun onItemClick(item: Item<*>, view: View) {
-            if (item is StreamItem && !isRefreshing) {
+            if (item is UpcomingHeaderItem) {
+                isUpcomingExpanded = !isUpcomingExpanded
+                groupAdapter.updateAsync(getItemsToShow())
+            } else if (item is StreamItem && !isRefreshing) {
                 val stream = item.streamWithState.stream
                 NavigationHelper.openVideoDetailFragment(
                     requireContext(),
@@ -434,7 +444,8 @@ class FeedFragment : BaseStateFragment<FeedState>() {
         // This need to be saved in a variable as the update occurs async
         val oldOldestSubscriptionUpdate = oldestSubscriptionUpdate
 
-        groupAdapter.updateAsync(loadedState.items, false) {
+        loadedItems = loadedState.items
+        groupAdapter.updateAsync(getItemsToShow(), false) {
             oldOldestSubscriptionUpdate?.run {
                 highlightNewItemsAfter(oldOldestSubscriptionUpdate)
             }
@@ -467,6 +478,19 @@ class FeedFragment : BaseStateFragment<FeedState>() {
         } else {
             hideLoading()
         }
+    }
+
+    /**
+     * @return the loaded items, but with the upcoming ones out of the way behind a header
+     */
+    private fun getItemsToShow(): List<Item<*>> {
+        val (upcoming, others) = loadedItems.partition { it.isUpcoming }
+        if (upcoming.isEmpty()) {
+            return others
+        }
+        val header = UpcomingHeaderItem(upcoming.size, isUpcomingExpanded)
+        // the first one to start comes first, the feed is in the opposite order
+        return listOf(header) + (if (isUpcomingExpanded) upcoming.reversed() else listOf()) + others
     }
 
     private fun handleErrorState(errorState: FeedState.ErrorState): Boolean {
@@ -575,20 +599,26 @@ class FeedFragment : BaseStateFragment<FeedState>() {
      */
     private fun highlightNewItemsAfter(updateTime: OffsetDateTime) {
         var highlightCount = 0
+        var itemsToUpdate = 0
 
         var doCheck = true
 
         for (i in 0 until groupAdapter.itemCount) {
-            val item = groupAdapter.getItem(i) as StreamItem
+            val item = groupAdapter.getItem(i)
+            if (item !is StreamItem) {
+                continue
+            }
 
             var typeface = Typeface.DEFAULT
             var backgroundSupplier = { ctx: Context ->
                 resolveDrawable(ctx, android.R.attr.selectableItemBackground)
             }
-            if (doCheck) {
+            // Upcoming videos would always be highlighted, as they are after any update
+            if (doCheck && !item.isUpcoming) {
                 // If the uploadDate is null or true we should highlight the item
                 if (item.streamWithState.stream.uploadDate?.isAfter(updateTime) != false) {
                     highlightCount++
+                    itemsToUpdate = i + 1
 
                     typeface = Typeface.DEFAULT_BOLD
                     backgroundSupplier = { ctx: Context ->
@@ -622,14 +652,14 @@ class FeedFragment : BaseStateFragment<FeedState>() {
         // state until the user scrolls them out of the visible area which causes a update/bind-call
         groupAdapter.notifyItemRangeChanged(
             0,
-            highlightCount.coerceIn(lastNewItemsCount, groupAdapter.itemCount)
+            itemsToUpdate.coerceAtLeast(lastNewItemsCount).coerceAtMost(groupAdapter.itemCount)
         )
 
         if (highlightCount > 0) {
             showNewItemsLoaded()
         }
 
-        lastNewItemsCount = highlightCount
+        lastNewItemsCount = itemsToUpdate
     }
 
     private fun showNewItemsLoaded() {
