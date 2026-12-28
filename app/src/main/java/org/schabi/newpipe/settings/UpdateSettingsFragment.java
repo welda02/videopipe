@@ -16,7 +16,9 @@ public class UpdateSettingsFragment extends BasePreferenceFragment {
         final boolean checkForUpdates = (boolean) nVal;
         defaultPreferences.edit()
                 .putBoolean(getString(R.string.update_app_key), checkForUpdates)
+                .putBoolean(getString(R.string.update_check_consent_key), true)
                 .apply();
+        NewVersionWorker.initialize(requireContext());
 
         if (checkForUpdates) {
             NewVersionWorker.enqueueNewVersionCheckingWork(requireContext(), true);
@@ -62,6 +64,10 @@ public class UpdateSettingsFragment extends BasePreferenceFragment {
                 .putBoolean(context.getString(R.string.update_app_key), enabled)
                 .putBoolean(context.getString(R.string.update_check_consent_key), true)
                 .apply();
+        NewVersionWorker.initialize(context);
+        if (enabled) {
+            NewVersionWorker.enqueueNewVersionCheckingWork(context, false);
+        }
     }
 
     /**

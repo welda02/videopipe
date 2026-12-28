@@ -2,12 +2,14 @@ package org.schabi.newpipe.player.ui
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.DimenRes
 import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.isVisible
@@ -61,7 +63,7 @@ class FullscreenLayout(private val binding: PlayerBinding) {
             binding.playNextButton.isVisible = false
         }
         binding.playerBottomShadow.updateLayoutParams {
-            height = ((if (fullscreen) 132 else 72) * density).toInt()
+            height = if (fullscreen) px(R.dimen.player_fullscreen_shadow_height) else (72 * density).toInt()
         }
         arrangeTop(fullscreen)
     }
@@ -86,6 +88,8 @@ class FullscreenLayout(private val binding: PlayerBinding) {
         binding.secondaryControls.updateLayoutParams { width = if (isOneLine) WRAP_CONTENT else MATCH_PARENT }
     }
 
+    private fun px(@DimenRes dimen: Int) = resources.getDimensionPixelSize(dimen)
+
     private fun move(view: View, target: ViewGroup, index: Int) {
         val parent = view.parent as? ViewGroup
         if (parent === target) {
@@ -96,17 +100,20 @@ class FullscreenLayout(private val binding: PlayerBinding) {
     }
 
     private fun style(view: TextView, @DrawableRes icon: Int, inActionsRow: Boolean) {
-        val padding = resources.getDimensionPixelSize(R.dimen.player_main_option_text_padding)
+        val padding = px(
+            if (inActionsRow) R.dimen.player_action_padding else R.dimen.player_main_option_text_padding
+        )
         view.setPadding(padding, 0, padding, 0)
         view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-            height = ((if (inActionsRow) 44 else 35) * density).toInt()
+            height = if (inActionsRow) px(R.dimen.player_action_height) else (35 * density).toInt()
             marginEnd = if (inActionsRow) 0 else (6 * density).toInt()
         }
         if (inActionsRow) {
-            val iconSize = (20 * density).toInt()
+            val iconSize = px(R.dimen.player_action_icon_size)
+            view.setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.player_action_text_size))
             view.setBackgroundResource(R.drawable.player_action_background)
-            view.maxWidth = (180 * density).toInt()
-            view.compoundDrawablePadding = (7 * density).toInt()
+            view.maxWidth = px(R.dimen.player_action_max_width)
+            view.compoundDrawablePadding = px(R.dimen.player_action_icon_padding)
             TextViewCompat.setCompoundDrawableTintList(view, ColorStateList.valueOf(Color.WHITE))
             view.setCompoundDrawablesRelative(
                 AppCompatResources.getDrawable(view.context, icon)
@@ -116,6 +123,7 @@ class FullscreenLayout(private val binding: PlayerBinding) {
                 null
             )
         } else {
+            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             view.setBackgroundResource(R.drawable.player_option_background)
             view.maxWidth = Int.MAX_VALUE
             view.compoundDrawablePadding = 0

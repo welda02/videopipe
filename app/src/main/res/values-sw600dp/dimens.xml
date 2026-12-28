@@ -31,4 +31,13 @@
     <dimen name="video_item_search_title_text_size">16sp</dimen>
     <dimen name="video_item_search_uploader_text_size">13sp</dimen>
     <dimen name="video_item_search_upload_date_text_size">13sp</dimen>
+
+    <!-- The options below the seekbar in fullscreen -->
+    <dimen name="player_action_height">60dp</dimen>
+    <dimen name="player_action_padding">20dp</dimen>
+    <dimen name="player_action_icon_size">28dp</dimen>
+    <dimen name="player_action_icon_padding">10dp</dimen>
+    <dimen name="player_action_max_width">280dp</dimen>
+    <dimen name="player_action_text_size">18sp</dimen>
+    <dimen name="player_fullscreen_shadow_height">160dp</dimen>
 </resources>

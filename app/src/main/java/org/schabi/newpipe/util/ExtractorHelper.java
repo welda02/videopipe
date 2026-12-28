@@ -51,6 +51,7 @@ import org.schabi.newpipe.extractor.search.SearchInfo;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.extractor.suggestion.SuggestionExtractor;
+import org.schabi.newpipe.util.text.DescriptionChapters;
 import org.schabi.newpipe.util.text.TextLinkifier;
 
 import java.util.Collections;
@@ -115,7 +116,8 @@ public final class ExtractorHelper {
                                                    final boolean forceLoad) {
         checkServiceId(serviceId);
         return checkCache(forceLoad, serviceId, url, InfoCache.Type.STREAM,
-                Single.fromCallable(() -> StreamInfo.getInfo(NewPipe.getService(serviceId), url)));
+                Single.fromCallable(() -> DescriptionChapters.addIfMissing(
+                        StreamInfo.getInfo(NewPipe.getService(serviceId), url))));
     }
 
     public static Single<ChannelInfo> getChannelInfo(final int serviceId, final String url,

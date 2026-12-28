@@ -67,4 +67,5 @@
     <string name="player_queue">File d’attente</string>
     <string name="player_previous">Précédente</string>
     <string name="player_next">Suivante</string>
+    <string name="update_check_failed">Impossible de vérifier les mises à jour, réessayez plus tard</string>
 </resources>

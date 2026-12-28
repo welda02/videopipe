@@ -53,6 +53,7 @@ plus pratique et le saut automatique des séquences sponsorisées.
   et informations ont leur propre barre flottante.
 - Plein écran avec les commandes en bas, reculer/avancer au centre, et des curseurs de volume et de
   luminosité sur les côtés ; glisser le doigt n'importe où sur l'écran les règle aussi
+- Chapitres de la vidéo, y compris ceux qui sont seulement écrits dans la description
 - Lecteur aux options regroupées dans de petites pastilles, mini-lecteur en carte arrondie avec la
   progression.
 - Panneau d'actions à l'appui long, tirer pour rafraîchir et animations de chargement.
@@ -105,7 +106,8 @@ Il faut Android 6.0 ou une version plus récente.
 2. L'ouvrir sur le téléphone ou la tablette, et autoriser l'installation si Android le demande.
 
 VideoPipe s'installe à côté de NewPipe, sans le remplacer. Pour le mettre à jour, il suffit d'installer
-le nouvel APK par-dessus l'ancien.
+le nouvel APK par-dessus l'ancien. L'app peut prévenir par une notification quand une nouvelle version
+sort (Paramètres → Mises à jour).
 
 VideoPipe n'est pas sur le Google Play Store, dont les conditions interdisent ce type d'application.
 

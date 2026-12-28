@@ -67,4 +67,5 @@
     <string name="player_queue">Queue</string>
     <string name="player_previous">Previous</string>
     <string name="player_next">Next</string>
+    <string name="update_check_failed">Could not check for updates, try again later</string>
 </resources>

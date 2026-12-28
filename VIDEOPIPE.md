@@ -67,3 +67,8 @@ Le workflow « VideoPipe APK » publie un APK dans les Releases si ces secrets G
 Les notes de version vont dans la release, pas dans un fichier du dépôt : le workflow reprend les
 sections du dernier commit publié sur `main` (`### Nouveautés`, `### Améliorations`,
 `### Corrections`), en points.
+
+L'app vérifie toutes les 12 heures la dernière release avec l'API de GitHub (`NewVersionWorker.kt`,
+`VideoPipeRelease.kt`) et compare le numéro à la fin du tag avec le sien. Le tag doit donc garder la
+forme `v…-videopipe.N`. L'écran « Mises à jour » n'existe que dans les APK signés avec la clé du
+dépôt, dont l'empreinte est dans `ReleaseVersionUtil.kt`.
